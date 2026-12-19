@@ -1,1 +1,52 @@
-# Punch-Facility
+# Punch Facility
+
+Een VR-game voor de **Meta Quest 3 en 3S** (werkt ook op pc). Iets is ontsnapt uit sector 7: beweeg als een gorilla, sla het monster aan stukken en overleef samen met je vrienden.
+
+De hele game staat in één bestand: `index.html`. Hij draait in de browser (WebXR) en gebruikt [three.js](https://threejs.org) via een CDN.
+
+## Spelen op je Quest
+
+1. Zet GitHub Pages aan (zie hieronder). Je krijgt dan een link zoals `https://dexie0412.github.io/Punch-Facility/`.
+2. Zet je headset op en open die link in de **Meta Quest Browser**.
+3. Vul je naam in en druk op **Start VR**.
+
+### GitHub Pages aanzetten
+
+1. Ga in deze repository naar **Settings → Pages**.
+2. Kies bij *Source* voor **Deploy from a branch**.
+3. Kies de branch **main** en de map **/ (root)**, en klik op **Save**.
+4. Na een minuutje staat de game online op de link die GitHub laat zien.
+
+## Besturing
+
+| | Quest | Pc |
+|---|---|---|
+| Lopen | Duw met je handen tegen de vloer en de muren, net als in Gorilla Tag | WASD |
+| Springen / klimmen | Zwaai en laat los | Spatie |
+| Kijken / draaien | Je hoofd, rechter joystick draait 45° | Muis (Q/E of pijltjes kan ook) |
+| Slaan | Sla echt: hoe sneller, hoe meer schade | Klik |
+| Menu | Verlaat VR | Esc |
+
+Je leven, de ronde en het leven van het monster zie je op je linkerpols en op het scorebord aan de muur.
+
+## Wat zit erin
+
+- Gorilla-locomotion: handen die zich vastzetten op oppervlakken, met springen en klimmen
+- Een facility met gangen, kratten, een platform, een loopbrug en een kapotte containment-cel
+- Een monster dat je achtervolgt en na elke ronde sterker terugkomt
+- Gore: bloedspatten die blijven liggen, wonden, armen die je eraf kunt slaan, uitrekkende "cheese pull"-slierten en een monster dat in stukken uit elkaar vliegt
+- Trillen in je controllers en geluidseffecten
+
+## Multiplayer
+
+Multiplayer gebruikt de room-functie van Claude-artifacts en werkt dus alleen als je de game als Claude-artifact opent. Iedereen die daar ingelogd is en de game tegelijk open heeft, speelt dan in hetzelfde level. De versie op GitHub Pages speel je **solo**. Voor multiplayer buiten Claude heb je een eigen server nodig, bijvoorbeeld met WebSockets.
+
+## Lokaal testen
+
+WebXR werkt alleen via `https` of `localhost`. Op je pc kun je testen met:
+
+```
+python3 -m http.server 8000
+```
+
+Open daarna `http://localhost:8000`.
