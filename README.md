@@ -23,6 +23,7 @@ De hele game staat in één bestand: `index.html`. Hij draait in de browser (Web
 |---|---|---|
 | Lopen | Duw met je handen tegen de vloer en de muren, net als in Gorilla Tag | WASD |
 | Springen / klimmen | Zwaai en laat los | Spatie |
+| Hoogte | Sta rechtop als je start: je wordt automatisch gorilla-klein. Linker joystick omhoog/omlaag = groter/kleiner | – |
 | Kijken / draaien | Je hoofd, rechter joystick draait 45° | Muis (Q/E of pijltjes kan ook) |
 | Slaan | Sla echt: hoe sneller, hoe meer schade | Klik |
 | Menu | Verlaat VR | Esc |

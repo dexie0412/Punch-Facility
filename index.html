@@ -55,6 +55,7 @@ b{color:#fff}
   <ul>
    <li><b>Lopen:</b> duw met je handen tegen de vloer en de muren, net als in Gorilla Tag. Zwaai en laat los om te springen en te klimmen.</li>
    <li><b>Vechten:</b> sla het monster hard. Hoe sneller je slag, hoe meer schade. Sla zijn armen eraf!</li>
+   <li><b>Hoogte:</b> sta rechtop als je start: de game maakt je zo klein dat je handen de grond raken. Linker joystick omhoog of omlaag maakt je groter of kleiner.</li>
    <li><b>Draaien:</b> rechter joystick (45°). Je leven en de stand zie je op je linkerpols.</li>
    <li><b>Pc:</b> WASD lopen, muis kijken, spatie springen, klik om te slaan, Esc voor menu.</li>
    <li><b>Samen spelen:</b> deel deze pagina met vrienden. Iedereen die hem tegelijk open heeft, speelt in hetzelfde level.</li>
@@ -136,14 +137,16 @@ function pen(p,r){for(const b of C){if(p.x>b.min.x-r&&p.x<b.max.x+r&&p.y>b.min.y
 const HP=new V3();
 const vel=new V3();
 function groundAt(x,z,y){let g=-50;for(const b of C)if(x>b.min.x-.12&&x<b.max.x+.12&&z>b.min.z-.12&&z<b.max.z+.12&&b.max.y<=y+.36)g=Math.max(g,b.max.y);return g}
-function bodyCollide(){camera.getWorldPosition(HP);const feet=dolly.position.y,R=.25;
+function bodyCollide(){camera.getWorldPosition(HP);const feet=dolly.position.y+off(),R=.25;
  for(const b of C){if(b.max.y<=feet+.36||b.min.y>=HP.y+.1)continue;const cx=clamp(HP.x,b.min.x,b.max.x),cz=clamp(HP.z,b.min.z,b.max.z);let dx=HP.x-cx,dz=HP.z-cz;const d=Math.hypot(dx,dz);if(d>=R)continue;
   if(d<1e-4){const o=[HP.x-b.min.x,b.max.x-HP.x,HP.z-b.min.z,b.max.z-HP.z];let k=0;for(let j=1;j<4;j++)if(o[j]<o[k])k=j;const m=o[k]+R;if(k===0){dolly.position.x-=m;HP.x-=m}else if(k===1){dolly.position.x+=m;HP.x+=m}else if(k===2){dolly.position.z-=m;HP.z-=m}else{dolly.position.z+=m;HP.z+=m}}
   else{const f=(R-d)/d;dolly.position.x+=dx*f;dolly.position.z+=dz*f;HP.x+=dx*f;HP.z+=dz*f;const nx=dx/d,nz=dz/d,vn=vel.x*nx+vel.z*nz;if(vn<0){vel.x-=vn*nx;vel.z-=vn*nz}}}
  if(HP.y>FH-.15){dolly.position.y-=HP.y-(FH-.15);if(vel.y>0)vel.y=0}}
-function groundCollide(dt,grab){camera.getWorldPosition(HP);const g=groundAt(HP.x,HP.z,dolly.position.y);let on=false;
- if(dolly.position.y<=g+.001){dolly.position.y=g;if(vel.y<0)vel.y=0;on=true;if(!grab){const f=Math.exp(-6*dt);vel.x*=f;vel.z*=f}}
- if(dolly.position.y<-5)toSpawn();return on}
+// Gorilla-hoogte: in VR staat de virtuele vloer hOff boven je echte vloer, zodat je handen hem raken zonder te bukken
+let hOff=.55,calT=0;const off=()=>mode==='vr'?hOff:0;
+function groundCollide(dt,grab){camera.getWorldPosition(HP);const feet=dolly.position.y+off(),g=groundAt(HP.x,HP.z,feet);let on=false;
+ if(feet<=g+.001){dolly.position.y=g-off();if(vel.y<0)vel.y=0;on=true;if(!grab){const f=Math.exp(-6*dt);vel.x*=f;vel.z*=f}}
+ if(feet<-5)toSpawn();return on}
 
 // ---------- gore: particles ----------
 const PN=700,P=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:0x9a0008,emissive:0x2a0000}),PN);
@@ -290,7 +293,7 @@ function updRemotes(dt,rs){const seen=new Set();const k=Math.min(1,dt*14);
  for(const [id,a] of avatars)if(!seen.has(id)){scene.remove(a.root,a.l,a.r);avatars.delete(id)}}
 
 // ---------- monster: host-simulatie ----------
-let wander=0,wdir=0,stuckT=0;const stuckP=new V3(12,0,12);
+let hTurned=false,wander=0,wdir=0,stuckT=0;const stuckP=new V3(12,0,12);
 function applyHit(pt,dm,name){dm=clamp(+dm||0,0,35);pt=clamp(pt|0,0,3);if(M.st!==1||!dm)return;
  if(pt>=2){const i=pt-2;if(M.a[i]>0){M.a[i]=Math.max(0,M.a[i]-dm);M.hp-=dm*.5}else M.hp-=dm*.5}else M.hp-=dm*(pt===0?1.5:1);
  M.hp=Math.round(M.hp*10)/10;if(M.hp<=0){M.hp=0;M.st=0;M.tm=9;M.k=name}}
@@ -348,7 +351,7 @@ function hit(h,z,dm,pos,dir){h.cd=.28;seq++;myHits.push([seq,z.part,Math.round(d
  if(dm>24)msg('KEIHARD!','#f2c230')}
 
 // ---------- speler schade / dood ----------
-function toSpawn(){camera.getWorldPosition(HP);dolly.position.x+=SPAWN.x-HP.x;dolly.position.z+=SPAWN.z-HP.z;dolly.position.y=0;vel.set(0,0,0);hands.forEach(h=>h.grab=false)}
+function toSpawn(){camera.getWorldPosition(HP);dolly.position.x+=SPAWN.x-HP.x;dolly.position.z+=SPAWN.z-HP.z;dolly.position.y=-off();vel.set(0,0,0);hands.forEach(h=>h.grab=false)}
 function playerDamage(dt){hurtCd-=dt;if(mode==='menu')return;
  if(hp<=0){deadT-=dt;vigA=.85;if(deadT<=0){hp=100;vigA=0;toSpawn();msg('TERUG IN HET SPEL')}return}
  if(M.st!==1||!mon.visible)return;const d=Math.hypot(HP.x-md.x,HP.z-md.z);
@@ -359,6 +362,8 @@ function playerDamage(dt){hurtCd-=dt;if(mode==='menu')return;
 const mv=new V3();
 function snap(dir){const a=camera.getWorldPosition(new V3());dolly.rotation.y+=dir*Math.PI/4;dolly.updateMatrixWorld(true);const b=camera.getWorldPosition(new V3());dolly.position.x+=a.x-b.x;dolly.position.z+=a.z-b.z;hands.forEach(h=>h.grab=false)}
 function vrUpdate(dt){dolly.updateMatrixWorld(true);
+ if(calT>0){calT-=dt;if(calT<=0){const H=camera.position.y;if(H>.8){const old=hOff;hOff=clamp(H-1.05,.15,1);dolly.position.y-=hOff-old;msg('GORILLA-HOOGTE INGESTELD')}}}
+ const lp=hands[0].src?.gamepad;if(lp){const y=lp.axes[3]??0;if(Math.abs(y)>.7&&!hTurned){hTurned=true;const d=y<0?-.05:.05;hOff=clamp(hOff+d,0,1.2);dolly.position.y-=d;msg(y<0?'GROTER':'KLEINER')}else if(Math.abs(y)<.3)hTurned=false}
  const gp=hands[1].src?.gamepad;if(gp){const x=gp.axes[2]??0;if(Math.abs(x)>.7&&!turned){turned=true;snap(x>0?-1:1)}else if(Math.abs(x)<.3)turned=false}
  mv.set(0,0,0);let n=0,rel=false;
  for(const h of hands){if(!h.src||!h.grip){h.mesh.visible=false;continue}h.mesh.visible=true;h.prev.copy(h.raw);h.raw.copy(h.grip.position).applyMatrix4(dolly.matrixWorld);
@@ -395,7 +400,7 @@ function pcUpdate(dt){if(keys.KeyQ||keys.ArrowLeft)yaw+=2.2*dt;if(keys.KeyE||key
 const menu=$('menu'),hud=$('hud'),cross=$('cross'),nm=$('nm');
 nm.value=myName;
 nm.addEventListener('input',()=>{const v=nm.value.trim().slice(0,16);myName=v||'Gorilla'});
-function startPlay(m){myName=(nm.value.trim()||'Gorilla').slice(0,16);mode=m;menu.hidden=true;hp=100;vigA=0;dolly.position.copy(SPAWN);dolly.rotation.y=m==='vr'?Math.PI:0;yaw=Math.PI;pitch=0;vel.set(0,0,0);hands.forEach(h=>{h.grab=false});msg('SLA HET MONSTER!','#f2c230')}
+function startPlay(m){myName=(nm.value.trim()||'Gorilla').slice(0,16);mode=m;menu.hidden=true;hp=100;vigA=0;dolly.position.copy(SPAWN);dolly.position.y=-off();dolly.rotation.y=m==='vr'?Math.PI:0;if(m==='vr')calT=1.5;yaw=Math.PI;pitch=0;vel.set(0,0,0);hands.forEach(h=>{h.grab=false});msg('SLA HET MONSTER!','#f2c230')}
 function toMenu(){mode='menu';menu.hidden=false;hud.hidden=true;cross.hidden=true;hands.forEach(h=>h.mesh.visible=false);dolly.rotation.y=0;dolly.position.set(0,0,0);camera.position.set(0,1.6,0);try{document.exitPointerLock?.()}catch(e){}}
 $('vr').addEventListener('click',()=>{ac();$('st').textContent='';
  if(!navigator.xr){$('st').textContent='Geen VR gevonden. Open deze pagina in de Meta Quest Browser op je headset.';return}
