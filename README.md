@@ -36,6 +36,7 @@ Je leven, de ronde en het leven van het monster zie je op je linkerpols en op he
 - Een facility met gangen, kratten, een platform, een loopbrug en een kapotte containment-cel
 - Een monster dat je achtervolgt en na elke ronde sterker terugkomt
 - Gore: bloedspatten die blijven liggen, wonden, armen die je eraf kunt slaan, uitrekkende "cheese pull"-slierten en een monster dat in stukken uit elkaar vliegt
+- Power-ups: groene EHBO-kistjes verspreid door de facility geven +35 leven (tot 150) en komen na 20 seconden terug
 - Trillen in je controllers en geluidseffecten
 
 ## Multiplayer

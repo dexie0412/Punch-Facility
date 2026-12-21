@@ -56,6 +56,7 @@ b{color:#fff}
    <li><b>Lopen:</b> duw met je handen tegen de vloer en de muren, net als in Gorilla Tag. Zwaai en laat los om te springen en te klimmen.</li>
    <li><b>Vechten:</b> sla het monster hard. Hoe sneller je slag, hoe meer schade. Sla zijn armen eraf!</li>
    <li><b>Hoogte:</b> sta rechtop als je start: de game maakt je zo klein dat je handen de grond raken. Linker joystick omhoog of omlaag maakt je groter of kleiner.</li>
+   <li><b>Power-ups:</b> pak de groene EHBO-kistjes in de facility (ook op het platform en de loopbrug) voor +35 leven, tot maximaal 150. Na 20 seconden komen ze terug.</li>
    <li><b>Draaien:</b> rechter joystick (45°). Je leven en de stand zie je op je linkerpols.</li>
    <li><b>Pc:</b> WASD lopen, muis kijken, spatie springen, klik om te slaan, Esc voor menu.</li>
    <li><b>Samen spelen:</b> deel deze pagina met vrienden. Iedereen die hem tegelijk open heeft, speelt in hetzelfde level.</li>
@@ -248,7 +249,7 @@ function msg(t,col='#ffffff'){const g=msgC.getContext('2d');g.clearRect(0,0,1024
 const wC=document.createElement('canvas');wC.width=256;wC.height=128;const wT=new THREE.CanvasTexture(wC);wT.colorSpace=THREE.SRGBColorSpace;
 const wrist=new THREE.Mesh(new THREE.PlaneGeometry(.15,.075),new THREE.MeshBasicMaterial({map:wT}));wrist.position.set(0,.05,.07);wrist.rotation.x=-1.0;hands[0].mesh.add(wrist);
 function bar(g,x,y,w,h,f,c){g.fillStyle='#222';g.fillRect(x,y,w,h);g.fillStyle=c;g.fillRect(x,y,w*clamp(f,0,1),h)}
-function drawWrist(){const g=wC.getContext('2d');g.fillStyle='#0e1012';g.fillRect(0,0,256,128);g.font='bold 22px sans-serif';g.fillStyle='#fff';g.fillText(`LEVEN ${Math.max(0,Math.round(hp))}`,10,28);bar(g,130,12,116,18,hp/100,'#3ac24a');g.fillStyle='#f2c230';g.fillText(`RONDE ${M.rd}`,10,64);g.fillStyle='#fff';g.fillText(M.st?'MONSTER':'VERSLAGEN',10,100);bar(g,130,84,116,18,M.st?M.hp/M.mx:0,'#c8101a');wT.needsUpdate=true}
+function drawWrist(){const g=wC.getContext('2d');g.fillStyle='#0e1012';g.fillRect(0,0,256,128);g.font='bold 22px sans-serif';g.fillStyle='#fff';g.fillText(`LEVEN ${Math.max(0,Math.round(hp))}`,10,28);bar(g,130,12,116,18,hp/100,hp>100?'#3ad0ff':'#3ac24a');g.fillStyle='#f2c230';g.fillText(`RONDE ${M.rd}`,10,64);g.fillStyle='#fff';g.fillText(M.st?'MONSTER':'VERSLAGEN',10,100);bar(g,130,84,116,18,M.st?M.hp/M.mx:0,'#c8101a');wT.needsUpdate=true}
 
 // scorebord
 const sbC=document.createElement('canvas');sbC.width=512;sbC.height=280;const sbT=new THREE.CanvasTexture(sbC);sbT.colorSpace=THREE.SRGBColorSpace;
@@ -350,6 +351,21 @@ function hit(h,z,dm,pos,dir){h.cd=.28;seq++;myHits.push([seq,z.part,Math.round(d
  const n=dm>14?3:1;for(let k=0;k<n;k++){const lp=z.o.worldToLocal(pos.clone()).add(new V3(rnd(-.04,.04),rnd(-.04,.04),rnd(-.04,.04)));const hm=h.mesh;strand(()=>hm.position.clone(),()=>mon.visible&&M.st===1?z.o.localToWorld(lp.clone()):null,rnd(.006,.014))}
  if(dm>24)msg('KEIHARD!','#f2c230')}
 
+// ---------- power-ups (levens) ----------
+const HEAL=35,HPMAX=150,PU_RESPAWN=20;
+const puCase=new THREE.MeshLambertMaterial({color:0xf2f2f2,emissive:0x303030}),puCross=new THREE.MeshBasicMaterial({color:0x22ff66}),puRing=new THREE.MeshBasicMaterial({color:0x22ff66,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});
+const powerups=[[-15,0,-10],[-3,0,5],[8,0,-3],[14.5,2.425,-14.5],[-14,2.725,13],[-17,0,17],[17,0,-18]].map(([x,y,z])=>{
+ const g=new THREE.Group();g.position.set(x,y+.55,z);scene.add(g);
+ const kit=new THREE.Group();g.add(kit);kit.add(new THREE.Mesh(new THREE.BoxGeometry(.32,.32,.16),puCase));
+ [[.2,.07],[.07,.2]].forEach(([w,h])=>[-1,1].forEach(sd=>{const c=new THREE.Mesh(new THREE.BoxGeometry(w,h,.02),puCross);c.position.z=sd*.085;kit.add(c)}));
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.3,.38,24),puRing);ring.rotation.x=-Math.PI/2;ring.position.y=-.5;g.add(ring);
+ return{g,kit,ring,t:0,base:y+.55}});
+function updPowerups(dt){for(const u of powerups){if(u.t>0){u.t-=dt;u.g.visible=u.t<=0;continue}
+ u.g.position.y=u.base+Math.sin(nowS*2+u.base)*.08;u.kit.rotation.y+=dt*1.5;u.ring.scale.setScalar(1+Math.sin(nowS*4)*.1);
+ if(mode==='menu'||hp<=0||hp>=HPMAX)continue;
+ const up=u.g.position,dy=HP.y-up.y;let got=Math.hypot(HP.x-up.x,HP.z-up.z)<.6&&dy>-.4&&dy<1.9;if(!got)for(const h of hands)if(h.mesh.visible&&h.mesh.position.distanceTo(u.g.position)<.35)got=true;
+ if(got){hp=Math.min(HPMAX,hp+HEAL);u.t=PU_RESPAWN;u.g.visible=false;msg(`+${HEAL} LEVEN`,'#22ff66');hands.forEach(h=>buzz(h,.6,120));toneS(440,880,.25,'sine',.3);toneS(660,1320,.35,'triangle',.2)}}}
+
 // ---------- speler schade / dood ----------
 function toSpawn(){camera.getWorldPosition(HP);dolly.position.x+=SPAWN.x-HP.x;dolly.position.z+=SPAWN.z-HP.z;dolly.position.y=-off();vel.set(0,0,0);hands.forEach(h=>h.grab=false)}
 function playerDamage(dt){hurtCd-=dt;if(mode==='menu')return;
@@ -420,7 +436,7 @@ renderer.setAnimationLoop(t=>{const dt=Math.min(.05,Math.max(.001,(t-lastT)/1000
  const rs=remotes();readHost(rs);const pl=players();
  if(isHost)hostSim(dt,pl);
  diffM();if(M.st===1&&!mon.visible&&LM&&LM.st===1)respawnVis();
- monVis(dt,pl);playerDamage(dt);
+ monVis(dt,pl);playerDamage(dt);updPowerups(dt);
  updP(dt);updStrands(dt);updChunks(dt);updSpurts(dt);updRemotes(dt,rs);
  netT-=dt;if(netT<=0){netT=.05;publish()}
  growlT-=dt;if(growlT<=0){growlT=rnd(3,7);if(M.st===1&&mode!=='menu')sfx.growl(1/(1+Math.hypot(HP.x-md.x,HP.z-md.z)/4))}
