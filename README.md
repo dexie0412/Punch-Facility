@@ -27,12 +27,33 @@ Wil je de game als echte Quest-app in de Store zetten? Volg het stappenplan in [
 |---|---|---|
 | Lopen | Duw met je handen tegen de vloer en de muren, net als in Gorilla Tag | WASD |
 | Springen / klimmen | Zwaai en laat los | Spatie |
-| Hoogte | Sta rechtop als je start: je wordt automatisch gorilla-klein. Linker joystick omhoog/omlaag = groter/kleiner | – |
+| Hoogte | Gaat vanzelf: de game meet hoe lang je bent en maakt je gorilla-klein | – |
 | Kijken / draaien | Je hoofd, rechter joystick draait 45° | Muis (Q/E of pijltjes kan ook) |
 | Slaan | Sla echt: hoe sneller, hoe meer schade | Klik |
 | Menu | Verlaat VR | Esc |
 
 Je leven, de ronde en het leven van het monster zie je op je linkerpols en op het scorebord aan de muur.
+
+## Lobby en spelmodi
+
+Je start in de **lobby**. Daar staan:
+
+- een **computer** met een toetsenbord dat je met je handen indrukt (op pc: klikken). Tabbladen:
+  - **KAMER**: typ een kamercode en druk ENTER. Iedereen met dezelfde code speelt samen. Standaard zit je in `PUBLIEK`.
+  - **NAAM**: typ je naam
+  - **KLEUR**: kies een van 10 kleuren met de cijfers
+  - **MODUS**: kies 1-4 en druk **START**
+- een **spiegel** waarin je jezelf als gorilla ziet
+- een **bord** met uitleg over de spelmodi
+
+| Modus | Wat je doet |
+|---|---|
+| 1. Versla het monster | Samen tegen het monster. Hoe vaak verslaan jullie hem in 5 minuten? |
+| 2. Wees het monster | Eén speler is het monster. De gorilla's hebben 3 levens. (2+ spelers) |
+| 3. Infectie | Tikkertje: wie getikt wordt, is besmet en tikt mee. Overleef 4 minuten. (2+ spelers) |
+| 4. Overleven | Eén leven. Het monster wordt steeds sneller en kan niet dood. |
+
+Met de rode **STOP**-knop bij het startpunt in de facility ga je terug naar de lobby.
 
 ## Wat zit erin
 
@@ -45,7 +66,7 @@ Je leven, de ronde en het leven van het monster zie je op je linkerpols en op he
 
 ## Multiplayer
 
-Multiplayer gebruikt de room-functie van Claude-artifacts en werkt dus alleen als je de game als Claude-artifact opent. Iedereen die daar ingelogd is en de game tegelijk open heeft, speelt dan in hetzelfde level. De versie op GitHub Pages speel je **solo**. Voor multiplayer buiten Claude heb je een eigen server nodig, bijvoorbeeld met WebSockets.
+Multiplayer gebruikt de room-functie van Claude-artifacts en werkt dus alleen als je de game als Claude-artifact opent. Spelers met dezelfde kamercode spelen samen; de speler die het eerst in de kamer zat is de host en houdt het spel bij. De versie op GitHub Pages speel je **solo**. Voor multiplayer buiten Claude heb je een eigen server nodig, bijvoorbeeld met WebSockets.
 
 ## Lokaal testen
 
