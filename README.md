@@ -17,6 +17,10 @@ De hele game staat in één bestand: `index.html`. Hij draait in de browser (Web
 3. Kies de branch **main** en de map **/ (root)**, en klik op **Save**.
 4. Na een minuutje staat de game online op de link die GitHub laat zien.
 
+## In de Meta Horizon Store
+
+Wil je de game als echte Quest-app in de Store zetten? Volg het stappenplan in [STORE.md](STORE.md).
+
 ## Besturing
 
 | | Quest | Pc |

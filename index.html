@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Punch Facility</title>
 <meta name="claude:search" content="Een WebXR-game voor Meta Quest 3 en 3S waarin spelers door een donkere fabriek bewegen door met hun handen tegen de vloer en muren te duwen, zoals in Gorilla Tag. Samen sla je een monster in stukken, met bloedspatten, afgerukte armen en uitrekkende slierten. Multiplayer horror-brawler die ook op pc speelbaar is met WASD en muis.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#0b0d10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -418,10 +421,14 @@ nm.value=myName;
 nm.addEventListener('input',()=>{const v=nm.value.trim().slice(0,16);myName=v||'Gorilla'});
 function startPlay(m){myName=(nm.value.trim()||'Gorilla').slice(0,16);mode=m;menu.hidden=true;hp=100;vigA=0;dolly.position.copy(SPAWN);dolly.position.y=-off();dolly.rotation.y=m==='vr'?Math.PI:0;if(m==='vr')calT=1.5;yaw=Math.PI;pitch=0;vel.set(0,0,0);hands.forEach(h=>{h.grab=false});msg('SLA HET MONSTER!','#f2c230')}
 function toMenu(){mode='menu';menu.hidden=false;hud.hidden=true;cross.hidden=true;hands.forEach(h=>h.mesh.visible=false);dolly.rotation.y=0;dolly.position.set(0,0,0);camera.position.set(0,1.6,0);try{document.exitPointerLock?.()}catch(e){}}
-$('vr').addEventListener('click',()=>{ac();$('st').textContent='';
+function enterVR(){ac();$('st').textContent='';
  if(!navigator.xr){$('st').textContent='Geen VR gevonden. Open deze pagina in de Meta Quest Browser op je headset.';return}
  navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}).then(async s=>{renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(s);startPlay('vr');
-  s.addEventListener('end',()=>{toMenu()})}).catch(err=>{$('st').textContent='VR starten lukt niet hier. Open de pagina los in de Meta Quest Browser (via "Openen" of het deelmenu) en probeer opnieuw. ('+String(err&&err.name||err).slice(0,60)+')'})});
+  s.addEventListener('end',()=>{toMenu()})}).catch(err=>{$('st').textContent='VR starten lukt niet hier. Open de pagina los in de Meta Quest Browser (via "Openen" of het deelmenu) en probeer opnieuw. ('+String(err&&err.name||err).slice(0,60)+')'})}
+$('vr').addEventListener('click',enterVR);
+// Als Quest-app (PWA uit de Horizon Store): meteen VR in. Het tikken op het app-icoon telt als gebruikersactie.
+const isPWA=window.getDigitalGoodsService!==undefined||matchMedia('(display-mode: standalone)').matches;
+if(isPWA&&navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)enterVR()}).catch(()=>{});
 $('pc').addEventListener('click',()=>{ac();startPlay('pc');hud.hidden=false;cross.hidden=false;try{const r=canvas.requestPointerLock();r?.catch?.(()=>{})}catch(e){}});
 if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)$('st').textContent='Op dit apparaat geen VR: speel op pc, of open de pagina op je Quest.'}).catch(()=>{});
 const boot=d=>{if(d&&typeof d.name==='string'){nm.value=d.name.slice(0,16);myName=nm.value||myName}};
