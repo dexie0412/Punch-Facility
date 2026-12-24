@@ -36,24 +36,24 @@ Je leven, de ronde en het leven van het monster zie je op je linkerpols en op he
 
 ## Lobby en spelmodi
 
-Je start in de **lobby**. Daar staan:
+Je start in de **lobby**: een casual ruimte waar je vrij kunt rondlopen, klimmen en elkaar voor de lol wegslaan (dat doet geen schade, maar wel bloed en slierten). Verder staan er:
 
-- een **computer** met een toetsenbord dat je met je handen indrukt (op pc: klikken). Tabbladen:
+- vier **standbeelden**, één per spelmodus, met een groene **PLAY**-knop erop. Druk erop (met je hand, of klikken op pc) om die modus met iedereen in je kamer te starten.
+- een **computer** met een toetsenbord dat je met je handen indrukt:
   - **KAMER**: typ een kamercode en druk ENTER. Iedereen met dezelfde code speelt samen. Standaard zit je in `PUBLIEK`.
   - **NAAM**: typ je naam
   - **KLEUR**: kies een van 10 kleuren met de cijfers
-  - **MODUS**: kies 1-4 en druk **START**
 - een **spiegel** waarin je jezelf als gorilla ziet
 - een **bord** met uitleg over de spelmodi
 
-| Modus | Wat je doet |
-|---|---|
-| 1. Versla het monster | Samen tegen het monster. Hoe vaak verslaan jullie hem in 5 minuten? |
-| 2. Wees het monster | Eén speler is het monster. De gorilla's hebben 3 levens. (2+ spelers) |
-| 3. Infectie | Tikkertje: wie getikt wordt, is besmet en tikt mee. Overleef 4 minuten. (2+ spelers) |
-| 4. Overleven | Eén leven. Het monster wordt steeds sneller en kan niet dood. |
+| Standbeeld | Modus | Wat je doet |
+|---|---|---|
+| Gorilla slaat een stenen monster | Versla het monster | Samen tegen het monster. Hoe vaak verslaan jullie hem in 5 minuten? |
+| Rood monster met een gorilla in zijn klauw | Wees het monster | Eén speler is het monster. De gorilla's hebben 3 levens. (2+ spelers) |
+| Oranje gorilla tikt een grijze | Infectie | Tikkertje: wie getikt wordt, is besmet en tikt mee. Overleef 4 minuten. (2+ spelers) |
+| Gorilla op kratten met een zandloper | Overleven | Eén leven. Het monster wordt steeds sneller en kan niet dood. |
 
-Met de rode **STOP**-knop bij het startpunt in de facility ga je terug naar de lobby.
+Raakt het monster een gorilla, dan komen er bloed en slierten vanaf zijn klauw. Gaat een gorilla dood, dan spat hij uit elkaar. Met de rode **STOP**-knop bij het startpunt in de facility ga je terug naar de lobby.
 
 ## Wat zit erin
 

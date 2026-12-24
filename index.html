@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Punch Facility</title>
-<meta name="claude:search" content="Een WebXR-game voor Meta Quest 3 en 3S met een lobby, spiegel, computer voor kamercodes en vier spelmodi, waarin spelers bewegen door met hun handen tegen de vloer en muren te duwen, zoals in Gorilla Tag. Samen sla je een monster in stukken, met bloedspatten, afgerukte armen en uitrekkende slierten. Multiplayer horror-brawler die ook op pc speelbaar is met WASD en muis.">
+<meta name="claude:search" content="Een WebXR-game voor Meta Quest 3 en 3S met een casual lobby, spiegel, computer voor kamercodes en standbeelden met een PLAY-knop voor vier spelmodi, waarin spelers bewegen door met hun handen tegen de vloer en muren te duwen, zoals in Gorilla Tag. Samen sla je een monster in stukken, met bloedspatten, afgerukte armen en uitrekkende slierten. Multiplayer horror-brawler die ook op pc speelbaar is met WASD en muis.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#0b0d10">
@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 <style>
 #menu{position:fixed;inset:0;overflow:auto;display:flex;align-items:center;padding:24px 20px;background:linear-gradient(90deg,rgba(8,9,11,.94),rgba(8,9,11,.8) 50%,rgba(8,9,11,.1))}
 #menu[hidden]{display:none}
-.panel{max-width:520px;width:100%}
+.panel{max-width:560px;width:100%;background:rgba(14,16,19,.86);border:1px solid #262a30;border-radius:14px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .stripe{height:14px;background:repeating-linear-gradient(-45deg,var(--hz) 0 14px,#111 14px 28px);margin-bottom:18px;border-radius:3px}
 h1{font:400 clamp(34px,7vw,52px)/1.05 Bungee,Impact,sans-serif;margin:0 0 8px;color:#fff}
 .sub{color:#c4bdb0;margin:0 0 18px}
@@ -31,22 +31,24 @@ label{display:block;font-weight:600;margin-bottom:6px}
 input{font:16px Inter,sans-serif;width:100%;padding:12px;border-radius:8px;border:2px solid #343840;background:#15181c;color:#fff;margin-bottom:14px}
 input:focus-visible,button:focus-visible{outline:3px solid var(--hz);outline-offset:2px}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-button{font:400 18px Bungee,Impact,sans-serif;min-height:52px;padding:0 22px;border:0;border-radius:8px;cursor:pointer;color:#fff}
+button{font:400 18px Bungee,Impact,sans-serif;min-height:52px;padding:0 22px;border:0;border-radius:10px;cursor:pointer;color:#fff;transition:filter .15s,transform .1s}
+button:hover{filter:brightness(1.15)}button:active{transform:translateY(1px)}
 #vr{background:var(--red);flex:1 1 200px}
 #pc{background:#2b3036;flex:1 1 160px}
 #st{font-size:14px;color:var(--hz);min-height:22px;margin:0 0 6px}
-#net{font-size:14px;color:#9fd18b;margin:0 0 14px}
-ul{margin:0;padding-left:18px;color:#d2ccc0;font-size:15px}
-li{margin:5px 0}
+#net{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#9fd18b;margin:0 0 14px;padding:4px 12px;border-radius:999px;background:#13201a;border:1px solid #2a4a30}
+#net::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;color:#d2ccc0;font-size:14px;line-height:1.45}
+li{margin:0;padding:10px 12px;background:#15181c;border:1px solid #23272d;border-radius:10px}
 b{color:#fff}
-#hud{position:fixed;left:12px;top:12px;font:600 15px Inter,sans-serif;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:8px;pointer-events:none}
+#hud{position:fixed;left:12px;top:12px;max-width:calc(100% - 24px);font:600 14px Inter,sans-serif;background:rgba(10,12,14,.72);border:1px solid rgba(255,255,255,.12);padding:8px 14px;border-radius:999px;pointer-events:none;backdrop-filter:blur(6px)}
 #cross{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border:2px solid #fff;border-radius:50%;opacity:.7;pointer-events:none}
 </style>
 <div id="menu">
  <div class="panel">
   <div class="stripe"></div>
   <h1>Punch Facility</h1>
-  <p class="sub">Iets is ontsnapt uit sector 7. Kies een spelmodus in de lobby, speel met vrienden via een kamercode en sla het monster aan stukken.</p>
+  <p class="sub">Iets is ontsnapt uit sector 7. Kies een spelmodus bij de standbeelden in de lobby, speel met vrienden via een kamercode en sla het monster aan stukken.</p>
   <label for="nm">Jouw naam</label>
   <input id="nm" maxlength="16" autocomplete="off">
   <div class="btns">
@@ -56,11 +58,11 @@ b{color:#fff}
   <p id="st"></p>
   <p id="net">Multiplayer verbinden…</p>
   <ul>
-   <li><b>Lobby:</b> je start in de lobby. Bij de <b>computer</b> typ je met je handen een kamercode, je naam en kies je je kleur. In de <b>spiegel</b> zie je jezelf.</li>
-   <li><b>Spelmodi:</b> Versla het monster, Wees het monster, Infectie en Overleven. Kies er een op de computer en druk START.</li>
+   <li><b>Lobby:</b> loop rond, klim, kijk in de <b>spiegel</b> en sla elkaar voor de lol weg. Bij de <b>computer</b> typ je een kamercode, je naam en kies je je kleur.</li>
+   <li><b>Spelmodi:</b> bij elk <b>standbeeld</b> hoort een spelmodus. Druk op de groene <b>PLAY</b>-knop om met je kamer te beginnen.</li>
    <li><b>Lopen:</b> duw met je handen tegen de vloer en muren, net als in Gorilla Tag. Je hoogte stelt zich vanzelf in.</li>
    <li><b>Vechten:</b> sla hard: hoe sneller je slag, hoe meer schade. In Infectie tik je anderen met je hand.</li>
-   <li><b>Pc:</b> WASD lopen, muis kijken, spatie springen, klik om te slaan of een toets in te drukken, Esc voor menu.</li>
+   <li><b>Pc:</b> WASD lopen, muis kijken, spatie springen, klik om te slaan of een knop in te drukken, Esc voor menu.</li>
   </ul>
  </div>
 </div>
@@ -127,7 +129,7 @@ const pipeM=new THREE.MeshLambertMaterial({color:0x2e3a33});
 [[-10,-12],[8,-10],[-10,10],[6,14],[0,-4]].forEach(([x,z])=>box(x,FH-.05,z,1.6,.1,.4,lampMat,false));
 box(12,FH-.05,12,.6,.1,.6,redLampMat,false);
 scene.add(new THREE.HemisphereLight(0x8899aa,0x221a18,1.1));
-const lights=[[-10,-12,0xcfe0ff,14,3.9],[6,-6,0xcfe0ff,16,3.9],[12,12,0xff2a10,18,3.9],[0,36,0xffe2c0,16,3.9]].map(([x,z,c,i,y])=>{const l=new THREE.PointLight(c,i,22,1.4);l.position.set(x,y,z);l.userData.b=i;scene.add(l);return l});
+const lights=[[-10,-12,0xcfe0ff,14,3.9],[6,-6,0xcfe0ff,16,3.9],[12,12,0xff2a10,18,3.9],[0,38,0xffe2c0,18,3.9]].map(([x,z,c,i,y])=>{const l=new THREE.PointLight(c,i,22,1.4);l.position.set(x,y,z);l.userData.b=i;scene.add(l);return l});
 // bord
 function label(txt,w,h,bg,fg,font){return tex(w,h,(g)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2)})}
 const sign=new THREE.Mesh(new THREE.PlaneGeometry(4,.7),new THREE.MeshLambertMaterial({map:label('SECTOR 7 · CONTAINMENT',512,90,'#e0b020','#141414','bold 46px Impact, sans-serif')}));
@@ -135,51 +137,81 @@ sign.position.set(-8,3.3,-.31);sign.rotation.y=Math.PI;scene.add(sign);
 const sign2=new THREE.Mesh(new THREE.PlaneGeometry(3,.6),new THREE.MeshLambertMaterial({map:label('GEVAAR · NIET BETREDEN',512,100,'#7a0a0a','#ffffff','bold 48px Impact, sans-serif')}));
 sign2.position.set(9,3.2,.31);scene.add(sign2);
 
-// ---------- lobby ----------
-// Losse ruimte ten noorden van de facility: x -8..8, z 30..42
-const lobFloorT=tex(256,256,(g,w,h)=>{g.fillStyle='#2c3036';g.fillRect(0,0,w,h);grain(g,w,h,3000);g.fillStyle='#363b42';for(let y=0;y<h;y+=64)for(let x=(y/64%2)*64;x<w;x+=128)g.fillRect(x,y,64,64)},8,6);
-box(0,-.5,36,17,1,13,new THREE.MeshLambertMaterial({map:lobFloorT}));box(0,FH+.5,36,17,1,13,ceilMat);
+// ---------- lobby (casual) ----------
+// Losse ruimte ten noorden van de facility: x -9..9, z 30..46. Hier kun je vrij rondlopen, klimmen en elkaar wegslaan.
+const lobFloorT=tex(256,256,(g,w,h)=>{g.fillStyle='#2c3036';g.fillRect(0,0,w,h);grain(g,w,h,3000);g.fillStyle='#363b42';for(let y=0;y<h;y+=64)for(let x=(y/64%2)*64;x<w;x+=128)g.fillRect(x,y,64,64)},9,8);
+box(0,-.5,38,19,1,17,new THREE.MeshLambertMaterial({map:lobFloorT}));box(0,FH+.5,38,19,1,17,ceilMat);
 const lobWall=new THREE.MeshLambertMaterial({color:0x3b4048});
-box(0,FH/2,29.5,17,FH,1,lobWall);box(0,FH/2,42.5,17,FH,1,lobWall);box(-8.5,FH/2,36,1,FH,13,lobWall);box(8.5,FH/2,36,1,FH,13,lobWall);
-box(0,.06,36,16,.12,.12,new THREE.MeshBasicMaterial({color:0xf2c230}),false);
-[[-4,33],[4,33],[-4,39],[4,39]].forEach(([x,z])=>box(x,FH-.05,z,1.4,.1,.4,lampMat,false));
-crate(-6.6,31.4);crate(-6.6,32.6);crate(-6.6,32,1,1);crate(5.2,31.2,.8);
+box(0,FH/2,29.5,19,FH,1,lobWall);box(0,FH/2,46.5,19,FH,1,lobWall);box(-9.5,FH/2,38,1,FH,17,lobWall);box(9.5,FH/2,38,1,FH,17,lobWall);
+for(let x=-8.5;x<=8.5;x+=1)box(x,.03,39.4,.5,.06,.12,new THREE.MeshBasicMaterial({color:0xf2c230}),false);
+[[-5,33],[5,33],[-5,42],[5,42]].forEach(([x,z])=>box(x,FH-.05,z,1.4,.1,.4,lampMat,false));
+crate(-7.9,31.4);crate(-7.9,32.6);crate(-7.9,32,1,1);crate(6.8,31.2,.8);crate(-8.2,44.6,1.2);crate(8.2,44.8,1);
 const LOBBY=new V3(0,0,33);
-const inLobby=p=>p.z>29.6&&p.z<42.4&&p.x>-8.4&&p.x<8.4;
-// spiegel
+const inLobby=p=>p.z>29.6&&p.z<46.4&&p.x>-9.4&&p.x<9.4;
+// spiegel (noordmuur)
 const mirror=new Reflector(new THREE.PlaneGeometry(4.6,2.6),{textureWidth:768,textureHeight:434,color:0xc4ccd4,clipBias:.003});
-mirror.position.set(-2.4,1.55,41.96);mirror.rotation.y=Math.PI;mirror.camera.layers.enable(3);scene.add(mirror);
-box(-2.4,1.55,41.99,4.9,2.9,.04,new THREE.MeshLambertMaterial({color:0x1a1a1a}),false);
+mirror.position.set(-4.3,1.55,45.96);mirror.rotation.y=Math.PI;mirror.camera.layers.enable(3);scene.add(mirror);
+box(-4.3,1.55,45.99,4.9,2.9,.04,new THREE.MeshLambertMaterial({color:0x1a1a1a}),false);
 const lobSign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.6),new THREE.MeshBasicMaterial({map:label('PUNCH FACILITY · LOBBY',512,90,'#f2c230','#141414','bold 46px Impact, sans-serif')}));
-lobSign.position.set(3.4,2.4,41.97);lobSign.rotation.y=Math.PI;scene.add(lobSign);
-const lobSign2=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.5),new THREE.MeshBasicMaterial({map:label('← SPIEGEL      COMPUTER →',512,76,'#1a1d22','#ffffff','bold 36px sans-serif')}));
-lobSign2.position.set(3.4,1.85,41.97);lobSign2.rotation.y=Math.PI;scene.add(lobSign2);
-// modusbord (westmuur)
+lobSign.position.set(4,2.4,45.97);lobSign.rotation.y=Math.PI;scene.add(lobSign);
+const lobSign2=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.5),new THREE.MeshBasicMaterial({map:label('← COMPUTER      SPIEGEL →',512,76,'#1a1d22','#ffffff','bold 36px sans-serif')}));
+lobSign2.position.set(4,1.85,45.97);lobSign2.rotation.y=Math.PI;scene.add(lobSign2);
 const MODES=[
- {n:'VERSLA HET MONSTER',k:'MONSTER',d:['Samen tegen het monster.','Hoe vaak verslaan jullie','hem in 5 minuten?'],t:300,min:1},
- {n:'WEES HET MONSTER',k:'WEES MONSTER',d:['Eén speler is het monster.','De gorilla\'s hebben 3 levens','en moeten hem verslaan.'],t:240,min:2},
- {n:'INFECTIE',k:'INFECTIE',d:['Tikkertje! Wie getikt wordt,','is besmet en tikt mee.','Overleef 4 minuten.'],t:240,min:2},
- {n:'OVERLEVEN',k:'OVERLEVEN',d:['Eén leven. Het monster wordt','steeds sneller en kan niet','dood. Wie houdt het langst vol?'],t:300,min:1}];
+ {n:'VERSLA HET MONSTER',k:'MONSTER',d:['Samen tegen het monster.','Hoe vaak verslaan jullie hem in 5 minuten?'],t:300,min:1},
+ {n:'WEES HET MONSTER',k:'WEES MONSTER',d:['Eén speler is het monster.','De gorilla\'s hebben 3 levens.'],t:240,min:2},
+ {n:'INFECTIE',k:'INFECTIE',d:['Tikkertje! Wie getikt wordt,','is besmet en tikt mee.'],t:240,min:2},
+ {n:'OVERLEVEN',k:'OVERLEVEN',d:['Eén leven. Het monster wordt','steeds sneller. Hou het vol!'],t:300,min:1}];
+// uitlegbord (westmuur)
 const modeBoard=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.4),new THREE.MeshBasicMaterial({map:tex(512,384,(g)=>{g.fillStyle='#101214';g.fillRect(0,0,512,384);for(let x=-20;x<512;x+=24){g.fillStyle='#e0b020';g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x+22,10);g.lineTo(x+10,10);g.fill()}
- g.fillStyle='#f2c230';g.font='bold 34px Impact, sans-serif';g.fillText('SPELMODI',20,52);g.font='16px sans-serif';g.fillStyle='#9aa';g.fillText('Kies op de computer: MODUS, dan START',190,50);
- MODES.forEach((m,i)=>{const y=96+i*72;g.fillStyle='#f2c230';g.font='bold 22px sans-serif';g.fillText(`${i+1}. ${m.n}`,20,y);g.fillStyle='#ddd';g.font='16px sans-serif';g.fillText(m.d.join(' '),20,y+26,470)})})}));
-modeBoard.position.set(-7.97,1.7,36);modeBoard.rotation.y=Math.PI/2;scene.add(modeBoard);
+ g.fillStyle='#f2c230';g.font='bold 34px Impact, sans-serif';g.fillText('SPELMODI',20,52);g.font='16px sans-serif';g.fillStyle='#9aa';g.fillText('Druk op PLAY bij een standbeeld',230,50);
+ MODES.forEach((m,i)=>{const y=96+i*72;g.fillStyle='#f2c230';g.font='bold 22px sans-serif';g.fillText(`${i+1}. ${m.n}${m.min>1?'  (2+ spelers)':''}`,20,y);g.fillStyle='#ddd';g.font='16px sans-serif';g.fillText(m.d.join(' '),20,y+26,470)})})}));
+modeBoard.position.set(-8.97,1.7,36);modeBoard.rotation.y=Math.PI/2;scene.add(modeBoard);
 
-// ---------- computer (kamercode, naam, kleur, modus) ----------
+// ---------- standbeelden met PLAY-knop ----------
+const stone=new THREE.MeshLambertMaterial({color:0x8f8c85,flatShading:true}),stoneD=new THREE.MeshLambertMaterial({color:0x5e5b56,flatShading:true}),stoneR=new THREE.MeshLambertMaterial({color:0x7a2a24,flatShading:true});
+const lavaM=new THREE.MeshLambertMaterial({color:0xff5010,emissive:0x6a1a00,flatShading:true}),glowR=new THREE.MeshBasicMaterial({color:0xff2010}),sandM=new THREE.MeshBasicMaterial({color:0xf2c230});
+const bloodPaint=new THREE.MeshLambertMaterial({color:0x7a0008,emissive:0x2a0000});
+// stenen gorilla: voeten op y=0, handen op de gegeven plekken (lokaal)
+function stoneGorilla(mat,lh,rh,lean=0){const g=new THREE.Group(),up=new THREE.Group();up.position.y=.98;up.rotation.x=lean;g.add(up);gorillaParts(up,mat,stoneD,stoneD,stoneD);
+ for(const [hp0,s] of [[lh,-1],[rh,1]]){const sh=new V3(s*.2,.7,0),d=hp0.clone().sub(sh),L=d.length();const a=new THREE.Mesh(armGeo,mat);a.position.copy(sh);a.quaternion.setFromUnitVectors(YV,d.divideScalar(L));a.scale.set(1.15,L,1.15);g.add(a);const h=makeHand(mat);h.position.copy(hp0);g.add(h)}
+ return g}
+// stenen monster: kloon van het echte monster met steen erover
+function stoneMonster(mat,eyes,armRot){const m=mon.clone(true);m.traverse(o=>{if(o.isMesh)o.material=o.material===eyeM?eyes:o.material===meat?bloodPaint:mat});
+ m.children.forEach(c=>{if(c.children.length>4){c.children.forEach(cc=>{if(cc.isGroup&&cc.children.some(x=>x.geometry?.type==='CylinderGeometry')&&Math.abs(cc.position.x)>.4)cc.rotation.x=armRot})}});
+ m.scale.setScalar(.55);return m}
+const STATUES=[],plates=[];
+const SX=[-6.6,-2.2,2.2,6.6];
+function pedestal(i){const x=SX[i],z=41.2;box(x,.5,z,1.5,1,1.2,stoneD);
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.62),new THREE.MeshBasicMaterial({map:tex(512,236,(g)=>{g.fillStyle='#14161a';g.fillRect(0,0,512,236);g.fillStyle='#f2c230';g.fillRect(0,0,512,8);g.font='bold 40px Impact, sans-serif';g.fillStyle='#f2c230';g.fillText(`${i+1}. ${MODES[i].n}`,18,58,476);g.fillStyle='#e8e4da';g.font='24px sans-serif';MODES[i].d.forEach((t,k)=>g.fillText(t,18,104+k*32,476));g.fillStyle='#9aa';g.font='20px sans-serif';g.fillText(MODES[i].min>1?'Minstens 2 spelers':'Kan ook alleen',18,208)})}));
+ pl.position.set(x,.52,z-.605);pl.rotation.y=Math.PI;scene.add(pl);
+ // PLAY-knop bovenop, aan de voorkant
+ const btn=new THREE.Group();btn.position.set(x,1.0,z-.36);scene.add(btn);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.19,.21,.05,20),new THREE.MeshLambertMaterial({color:0x1a1d22}));base.position.y=.025;btn.add(base);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.15,.16,.07,20),new THREE.MeshBasicMaterial({color:0x22c24a}));cap.position.y=.08;btn.add(cap);
+ const lt=new THREE.Mesh(new THREE.PlaneGeometry(.26,.13),new THREE.MeshBasicMaterial({map:label('PLAY',128,64,'#22c24a','#ffffff','bold 44px Impact, sans-serif'),transparent:true}));lt.rotation.x=-Math.PI/2;lt.rotation.z=Math.PI;lt.position.y=.116;btn.add(lt);
+ cap.userData.play=i;lt.userData.play=i;
+ const st={i,x,z,btn,cap,lt,t:0,glow:0};STATUES.push(st);plates.push(cap,lt);return st}
+[0,1,2,3].forEach(pedestal);
+function pressPlay(i,h){const st=STATUES[i];if(st.t>0)return;st.t=.3;sfx.key();if(h)buzz(h,.7,90);
+ if(G.ph!=='lobby'){msg('ER LOOPT AL EEN SPEL','#ff8a40');return}selMode=i;reqN++;st.glow=1.2;msg(`${MODES[i].n}: START!`,'#22ff66')}
+function animStatues(dt){for(const st of STATUES){st.t-=dt;st.glow=Math.max(0,st.glow-dt);const d=st.t>0?-.03:0;st.cap.position.y=.08+d;st.lt.position.y=.116+d;st.cap.material.color.setHex(st.glow>0&&Math.sin(nowS*20)>0?0x9dffb4:0x22c24a)}}
+
+// ---------- computer (kamercode, naam, kleur) ----------
 const COLS=['#8a5a34','#3a6ea5','#c04040','#3aa55a','#d0a83a','#7a3aa5','#2aa5a0','#e0e0e0','#e07ab0','#2a2a2a'];
 const COLNAMES=['BRUIN','BLAUW','ROOD','GROEN','GEEL','PAARS','TURQUOISE','WIT','ROZE','ZWART'];
-box(7.6,.35,36,.8,.7,1.6,metalMat);
-box(8.05,1.45,36,.1,1.0,1.6,new THREE.MeshLambertMaterial({color:0x1a1d22}),false);
+const CZ=34;
+box(8.6,.35,CZ,.8,.7,1.6,metalMat);
+box(9.05,1.45,CZ,.1,1.0,1.6,new THREE.MeshLambertMaterial({color:0x1a1d22}),false);
 const scrC=document.createElement('canvas');scrC.width=640;scrC.height=380;const scrT=new THREE.CanvasTexture(scrC);scrT.colorSpace=THREE.SRGBColorSpace;
-const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.86),new THREE.MeshBasicMaterial({map:scrT}));screen.position.set(7.99,1.45,36);screen.rotation.y=-Math.PI/2;scene.add(screen);
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.86),new THREE.MeshBasicMaterial({map:scrT}));screen.position.set(8.99,1.45,CZ);screen.rotation.y=-Math.PI/2;scene.add(screen);
 const keyMeshes=[],keyTopGeo=new THREE.PlaneGeometry(1,1),keyQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,-Math.PI/2,0,'YXZ'));
 function addKey(lbl,x,z,w,col){const m=new THREE.Mesh(geoBox,new THREE.MeshLambertMaterial({color:col}));m.scale.set(.085,.03,w);m.position.set(x,.715,z);scene.add(m);
  const t=tex(w>.1?128:64,64,(g,W,H)=>{g.fillStyle=col;g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=`bold ${lbl.length>1?20:36}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(lbl,W/2,H/2+2)});
  const top=new THREE.Mesh(keyTopGeo,new THREE.MeshBasicMaterial({map:t}));top.quaternion.copy(keyQ);top.scale.set(w,.085,1);top.position.set(x,.7315,z);scene.add(top);
  const k={lbl,m,top,x,z,w,t:0};m.userData.key=k;top.userData.key=k;keyMeshes.push(m,top);return k}
 const KEYS=[];
-['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach((row,r)=>{for(let i=0;i<row.length;i++)KEYS.push(addKey(row[i],7.85-r*.12,36-(row.length-1)*.05+i*.1,.085,'#3a3f47'))});
-['KAMER','NAAM','KLEUR','MODUS','WIS','ENTER','START'].forEach((l,i)=>KEYS.push(addKey(l,7.37,36-3*.17+i*.17,.15,l==='START'?'#b0141c':l==='ENTER'?'#2a7a3a':'#4a4f58')));
+['1234567890','QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach((row,r)=>{for(let i=0;i<row.length;i++)KEYS.push(addKey(row[i],8.85-r*.12,CZ-(row.length-1)*.05+i*.1,.085,'#3a3f47'))});
+['KAMER','NAAM','KLEUR','WIS','ENTER'].forEach((l,i)=>KEYS.push(addKey(l,8.37,CZ-2*.2+i*.2,.17,l==='ENTER'?'#2a7a3a':'#4a4f58')));
 // stopknop in de facility
 box(2.6,.4,-19.2,.5,.8,.5,metalMat);
 const stopBtn=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.08,16),new THREE.MeshBasicMaterial({color:0xd01010}));stopBtn.position.set(2.6,.84,-19.2);scene.add(stopBtn);
@@ -288,15 +320,19 @@ const myId=()=>myPeer||'me';
 function toSpawn(){if(myPh==='lobby'||G.ph==='lobby')teleport(LOBBY.x+rnd(-1,1),LOBBY.z+rnd(-.5,.5));else{const s=SPAWNS[spawnIdx()%SPAWNS.length];teleport(s[0],s[1])}}
 
 // ---------- gorilla-avatars ----------
-const handGeo=new THREE.SphereGeometry(.055,10,8),knGeo=new THREE.BoxGeometry(.09,.03,.05),armGeo=new THREE.CylinderGeometry(.045,.04,1,7);armGeo.translate(0,.5,0);
-const faceM=new THREE.MeshLambertMaterial({color:0x3a2a22}),eyeW=new THREE.MeshBasicMaterial({color:0xffffff});
+const handGeo=new THREE.IcosahedronGeometry(.062,1),knGeo=new THREE.BoxGeometry(.09,.03,.05),armGeo=new THREE.CylinderGeometry(.055,.045,1,6);armGeo.translate(0,.5,0);
+const faceM=new THREE.MeshLambertMaterial({color:0x2a211c,flatShading:true}),plateM=new THREE.MeshLambertMaterial({color:0xb7a798,flatShading:true}),eyeW=new THREE.MeshBasicMaterial({color:0x0a0a0a});
 function makeHand(mat){const g=new THREE.Group();g.add(new THREE.Mesh(handGeo,mat));const k=new THREE.Mesh(knGeo,faceM);k.position.set(0,.02,-.04);g.add(k);return g}
 function setLayer(o,l){o.traverse(x=>x.layers.set(l))}
-function makeAvatar(c,own){const mat=new THREE.MeshLambertMaterial({color:COLS[c]||COLS[0]}),root=new THREE.Group();
- root.add(new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat));const face=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),faceM);face.scale.set(1,.85,.5);face.position.set(0,-.02,.11);root.add(face);
- const brow=new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.06),mat);brow.position.set(0,.06,.12);root.add(brow);
- [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.02,6,5),eyeW);e.position.set(s*.05,.03,.16);root.add(e)});
- const bodyM=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),mat);bodyM.scale.set(.22,.3,.19);bodyM.position.set(0,-.42,-.02);root.add(bodyM);
+// kop + lijf van een gorilla; gebruikt voor spelers en voor de standbeelden
+function gorillaParts(root,mat,pm,fm,em){const headM=new THREE.Mesh(new THREE.IcosahedronGeometry(.17,1),mat);headM.scale.set(1,.95,.95);headM.userData.part='head';root.add(headM);
+ const face=new THREE.Mesh(new THREE.IcosahedronGeometry(.13,1),pm);face.scale.set(1,.8,.42);face.position.set(0,-.02,.115);face.userData.part='head';root.add(face);
+ [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.022,8,6),em);e.scale.set(1,1.3,.6);e.position.set(s*.05,.02,.165);e.userData.part='head';root.add(e);const ear=new THREE.Mesh(new THREE.IcosahedronGeometry(.045,0),mat);ear.scale.set(.6,1,1);ear.position.set(s*.165,0,0);ear.userData.part='head';root.add(ear)});
+ const mouth=new THREE.Mesh(new THREE.BoxGeometry(.07,.014,.02),fm);mouth.position.set(0,-.07,.16);mouth.userData.part='head';root.add(mouth);
+ const bodyM=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),mat);bodyM.scale.set(.26,.32,.22);bodyM.position.set(0,-.4,-.03);bodyM.userData.part='body';root.add(bodyM);
+ const belly=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),pm);belly.scale.set(.16,.2,.08);belly.position.set(0,-.4,.13);belly.userData.part='body';root.add(belly)}
+function makeAvatar(c,own){const mat=new THREE.MeshLambertMaterial({color:COLS[c]||COLS[0],flatShading:true}),root=new THREE.Group();
+ gorillaParts(root,mat,plateM,faceM,eyeW);
  const armL=new THREE.Mesh(armGeo,mat),armR=new THREE.Mesh(armGeo,mat);scene.add(root,armL,armR);
  const a={root,armL,armR,mat,c,l:null,r:null,tag:null,name:''};
  if(own){[root,armL,armR].forEach(o=>setLayer(o,3))}
@@ -311,7 +347,7 @@ function skinAvatar(a,c,isInf){if(isInf){a.mat.color.copy(LAVA);a.mat.emissive.s
 
 // eigen lichaam (alleen zichtbaar in de spiegel) en handen
 const me=makeAvatar(myCol,true);
-const myFur=new THREE.MeshLambertMaterial({color:COLS[myCol],transparent:true,opacity:1});
+const myFur=new THREE.MeshLambertMaterial({color:COLS[myCol],transparent:true,opacity:1,flatShading:true});
 const hands=['left','right'].map(side=>{const mesh=makeHand(myFur);mesh.visible=false;scene.add(mesh);return{side,mesh,grip:null,src:null,grab:false,anchor:new V3(),raw:new V3(),prev:new V3(),vel:new V3(),cd:0,key:null}});
 for(let i=0;i<2;i++){const grip=renderer.xr.getControllerGrip(i);dolly.add(grip);
  grip.addEventListener('connected',e=>{const h=e.data.handedness==='left'?hands[0]:hands[1];h.grip=grip;h.src=e.data});
@@ -435,7 +471,8 @@ function processHits(pl){const auth=amAuth(),mid=myId();
   if(!lastSeq.has(p.id)){lastSeq.set(p.id,mx);continue}let last=lastSeq.get(p.id);
   for(const h of hs){if(h[0]<=last)continue;last=h[0];const tg=h[1];
    if(tg==='ai'&&auth)applyHitM(h[2],h[3],p.n);
-   else if(tg===mid&&h[2]===9&&G.ph==='play'&&G.md===2&&!inf&&p.id!==mid)becomeInfected(p)}
+   else if(tg===mid&&h[2]===9&&G.ph==='play'&&G.md===2&&!inf&&p.id!==mid)becomeInfected(p)
+   else if(tg===mid&&h[2]===8&&p.id!==mid)gotShoved(p,h[3])}
   lastSeq.set(p.id,last)}}
 function becomeInfected(by){inf=true;msg(`${by.n} TIKTE JOU! JE BENT BESMET`,'#ff5a20',3);vigA=.6;sfx.tag();hands.forEach(h=>buzz(h,1,200));blood(HP,UP,40,3,2.5)}
 
@@ -484,13 +521,35 @@ function tryTag(h,pos,desk){if(!(G.ph==='play'&&G.md===2&&inf&&!out))return fals
  for(const [id,a] of avatars){const q=a.q;if(!q||q.inf===1||q.p!==1||!a.root.visible)continue;if((tagCd.get(id)||0)>nowS)continue;const hd=a.root.position;const bd=tmp2.copy(hd);bd.y-=.42;
   if(pos.distanceTo(hd)<(desk?.6:.3)||pos.distanceTo(bd)<(desk?.6:.35)){tagCd.set(id,nowS+1);pushHit(id,9,0);myDmg+=10;sfx.tag();buzz(h,1,120);blood(hd,UP,30,3,2);const root=a.root,hm=h.mesh;strand(()=>hm.position.clone(),()=>root.position.clone(),.012);msg(`${a.name} GETIKT!`,'#ff5a20');return true}}return false}
 
+function tryShove(h,pos,speed,dir,desk){if(myPh!=='lobby'||mode==='menu'||(!desk&&speed<2))return false;
+ for(const [id,a] of avatars){if(!a.root.visible||(tagCd.get(id)||0)>nowS)continue;const hd=a.root.position,bd=tmp.copy(hd);bd.y-=.4;
+  if(pos.distanceTo(hd)<(desk?.6:.28)||pos.distanceTo(bd)<(desk?.6:.33)){tagCd.set(id,nowS+.4);const dm=desk?10:clamp(speed*2.2,4,16);pushHit(id,8,dm);
+   const d=dir.clone();if(d.lengthSq()<.01)d.set(0,.3,1);d.normalize();blood(pos,d,Math.round(8+dm),2+dm*.15,1.4);sfx.punch();sfx.squelch(.4+dm/40);buzz(h,.8,70);
+   const root=a.root,hm=h.mesh,o=root.worldToLocal(pos.clone());for(let k=0;k<(dm>10?3:2);k++){const oo=o.clone().add(new V3(rnd(-.03,.03),rnd(-.03,.03),rnd(-.03,.03)));strand(()=>hm.position.clone(),()=>root.localToWorld(oo.clone()),rnd(.006,.012))}return true}}return false}
+function gotShoved(by,dm){if(myPh!=='lobby'||!arr3(by.h))return;tmp.set(HP.x-by.h[0],0,HP.z-by.h[2]);if(tmp.lengthSq()<1e-4)tmp.set(rnd(-1,1),0,rnd(-1,1));tmp.normalize();
+ hands.forEach(h=>{h.grab=false;buzz(h,.9,120)});vel.addScaledVector(tmp,2+clamp(+dm||0,0,16)*.35);vel.y=Math.max(vel.y,2.2+clamp(+dm||0,0,16)*.08);vigA=.35;sfx.punch();blood(tmp2.copy(HP).addScaledVector(tmp,-.3),tmp,10,2)}
+
+// ---------- gore op gorilla's ----------
+function clawPos(){let best=null,bd=9;for(const a of arms){if(!a.p.visible||!mon.visible)continue;const p=a.p.localToWorld(new V3(0,-1.35,0)),d=p.distanceTo(HP);if(d<bd){bd=d;best=p}}return best}
+function hurtGore(at,isMe){const c=clawPos();if(c){const cp=c.clone();for(let k=0;k<2;k++){const o=new V3(rnd(-.05,.05),rnd(-.05,.05),rnd(-.05,.05));strand(()=>cp.clone(),isMe?()=>HP.clone().add(new V3(0,-.45,0)).add(o):()=>at().clone().add(o),rnd(.008,.016))}}
+ const p=isMe?HP.clone().add(new V3(0,-.4,0)):at().clone();blood(p,UP,22,3,2);sfx.squelch(.6)}
+// een gorilla spat uit elkaar: kop, lijf, armen en handen vliegen weg, met slierten ertussen
+function gorillaExplode(a,hand0,hand1){a.root.updateMatrixWorld(true);const ctr=a.root.localToWorld(new V3(0,-.35,0)),headG=new THREE.Group(),bodyG=new THREE.Group();
+ for(const c of a.root.children){if(!c.isMesh)continue;const cl=c.clone();(c.userData.part==='body'?bodyG:headG).add(cl)}
+ const made=[];for(const g of [headG,bodyG]){a.root.getWorldPosition(g.position);a.root.getWorldQuaternion(g.quaternion);setLayer(g,0);const d=new V3(rnd(-1,1),0,rnd(-1,1)).normalize();chunk(g,d.multiplyScalar(rnd(1.5,3.5)).add(new V3(0,rnd(2.5,5),0)),new V3(rnd(-8,8),rnd(-8,8),rnd(-8,8)),4);made.push(g)}
+ for(const arm of [a.armL,a.armR]){if(!arm.visible)continue;const cl=arm.clone();setLayer(cl,0);cl.visible=true;cl.scale.y=Math.min(cl.scale.y,.5);chunk(cl,new V3(rnd(-3,3),rnd(2,5),rnd(-3,3)),new V3(rnd(-9,9),rnd(-9,9),rnd(-9,9)),3);made.push(cl)}
+ for(const hp0 of [hand0,hand1]){if(!hp0)continue;const cl=makeHand(a.mat);cl.position.copy(hp0);chunk(cl,new V3(rnd(-3,3),rnd(2,5),rnd(-3,3)),new V3(rnd(-9,9),rnd(-9,9),rnd(-9,9)),2)}
+ for(let k=0;k<8;k++){const m=new THREE.Mesh(WG,k%3?meat:boneM);const s=rnd(.03,.07);m.scale.set(s,s*rnd(.6,1.4),s);m.position.copy(ctr);chunk(m,new V3(rnd(-4,4),rnd(2,6),rnd(-4,4)),new V3(rnd(-9,9),rnd(-9,9),rnd(-9,9)),2)}
+ const bg=made[1];made.forEach((o,j)=>{if(j!==1)for(let k=0;k<2;k++)strand(()=>bg.position.clone(),()=>o.position.clone(),rnd(.012,.024))});
+ blood(ctr,UP,180,5,3.5);for(let k=0;k<16;k++)decal(new V3(ctr.x+rnd(-1.8,1.8),Math.max(0,groundAt(ctr.x,ctr.z,ctr.y)),ctr.z+rnd(-1.8,1.8)),UP,rnd(.15,.55));sfx.boom()}
+
 // ---------- schade, dood, power-ups ----------
 function teleport(x,z){camera.getWorldPosition(HP);dolly.position.x+=x-HP.x;dolly.position.z+=z-HP.z;dolly.position.y=-off();vel.set(0,0,0);hands.forEach(h=>h.grab=false)}
-function die(){deaths++;hp=0;blood(HP,UP,90,4,3);sfx.boom();if(G.md===1||G.md===3){lives--;if(lives<=0){out=true;msg('JE BENT UIT · KIJK MEE ALS GEEST','#ff3020',4);return}}deadT=3.5;msg('JE BENT DOOD','#ff3020')}
+function die(){deaths++;hp=0;camera.getWorldDirection(tmp);poseAvatar(me,HP,Math.atan2(tmp.x,tmp.z),hands[0].mesh.position,hands[1].mesh.position);gorillaExplode(me,hands[0].mesh.position,hands[1].mesh.position);if(G.md===1||G.md===3){lives--;if(lives<=0){out=true;msg('JE BENT UIT · KIJK MEE ALS GEEST','#ff3020',4);return}}deadT=3.5;msg('JE BENT DOOD','#ff3020')}
 function playerDamage(dt){hurtCd-=dt;if(mode==='menu'||myPh!=='play')return;
  if(hp<=0&&!out){deadT-=dt;vigA=.85;if(deadT<=0){hp=100;vigA=0;toSpawn();msg('TERUG IN HET SPEL')}return}
  if(out||iAmMon||G.ph!=='play'||!mon.visible||M.st!==1)return;const d=Math.hypot(HP.x-md.x,HP.z-md.z),dy=HP.y-md.y;
- if(d<1.3&&dy>-.4&&dy<3.3&&hurtCd<=0){const alive=(M.a[0]>0)+(M.a[1]>0);hp-=G.md===1?20:10+8*alive;hurtCd=1.1;vigA=.7;hands.forEach(h=>buzz(h,1,160));sfx.hurt();tmp.set(HP.x-md.x,.3,HP.z-md.z).normalize();blood(HP.clone().addScaledVector(tmp,.4),tmp,12,2);if(hp<=0)die()}}
+ if(d<1.3&&dy>-.4&&dy<3.3&&hurtCd<=0){const alive=(M.a[0]>0)+(M.a[1]>0);hp-=G.md===1?20:10+8*alive;hurtCd=1.1;vigA=.7;hands.forEach(h=>buzz(h,1,160));sfx.hurt();tmp.set(HP.x-md.x,.3,HP.z-md.z).normalize();blood(HP.clone().addScaledVector(tmp,.4),tmp,12,2);hurtGore(null,true);if(hp<=0)die()}}
 const puCase=new THREE.MeshLambertMaterial({color:0xf2f2f2,emissive:0x303030}),puCross=new THREE.MeshBasicMaterial({color:0x22ff66}),puRing=new THREE.MeshBasicMaterial({color:0x22ff66,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});
 const powerups=[[-15,0,-10],[-3,0,5],[8,0,-3],[14.5,2.425,-14.5],[-14,2.725,13],[-17,0,17],[17,0,-18]].map(([x,y,z])=>{
  const g=new THREE.Group();g.position.set(x,y+.55,z);scene.add(g);const kit=new THREE.Group();g.add(kit);kit.add(new THREE.Mesh(new THREE.BoxGeometry(.32,.32,.16),puCase));
@@ -505,24 +564,25 @@ function updPowerups(dt){const on=G.md!==2;for(const u of powerups){if(u.t>0){u.
 // ---------- computer bedienen ----------
 let tab='KAMER',buf='',keyCd=0;
 function pressKey(k,h){if(keyCd>0)return;keyCd=.12;k.t=.12;sfx.key();if(h)buzz(h,.35,30);const l=k.lbl;
- if(['KAMER','NAAM','KLEUR','MODUS'].includes(l)){tab=l;buf=l==='NAAM'?myName.toUpperCase():''}
+ if(['KAMER','NAAM','KLEUR'].includes(l)){tab=l;buf=l==='NAAM'?myName.toUpperCase():''}
  else if(l==='WIS')buf=buf.slice(0,-1);
  else if(l==='ENTER'){if(tab==='KAMER'&&buf){setCode(buf);buf=''}else if(tab==='NAAM'&&buf){myName=buf;$('nm').value=buf;msg(`NAAM: ${buf}`,'#f2c230')}}
- else if(l==='START'){if(G.ph!=='lobby')msg('ER LOOPT AL EEN SPEL','#ff8a40');else{reqN++;msg(`${MODES[selMode].n} START…`,'#f2c230')}}
+
  else if(tab==='KAMER'||tab==='NAAM'){if(buf.length<(tab==='KAMER'?10:12))buf+=l}
  else if(tab==='KLEUR'&&/\d/.test(l)){myCol=(+l+9)%10;myFur.color.set(COLS[myCol]);skinAvatar(me,myCol,false)}
- else if(tab==='MODUS'&&/[1-4]/.test(l))selMode=+l-1;drawScreen()}
+ drawScreen()}
 function drawScreen(){const g=scrC.getContext('2d'),W=640;g.fillStyle='#06140a';g.fillRect(0,0,W,380);g.font='bold 22px monospace';
- ['KAMER','NAAM','KLEUR','MODUS'].forEach((t,i)=>{g.fillStyle=t===tab?'#3cff6a':'#0f3a1a';g.fillRect(12+i*155,10,146,34);g.fillStyle=t===tab?'#06140a':'#3cff6a';g.fillText(t,30+i*155,35)});
+ ['KAMER','NAAM','KLEUR'].forEach((t,i)=>{g.fillStyle=t===tab?'#3cff6a':'#0f3a1a';g.fillRect(12+i*205,10,196,34);g.fillStyle=t===tab?'#06140a':'#3cff6a';g.fillText(t,60+i*205,35)});
  g.fillStyle='#3cff6a';g.font='22px monospace';const L=(t,y,c='#3cff6a')=>{g.fillStyle=c;g.fillText(t,20,y,600)};
  if(tab==='KAMER'){L('Typ een kamercode en druk ENTER.',84);L('Iedereen met dezelfde code speelt samen.',112);g.font='bold 40px monospace';L('> '+buf+(nowS%1<.5?'_':''),176,'#b8ffc8');g.font='22px monospace';L(`Huidige kamer: ${code}`,230)}
  else if(tab==='NAAM'){L('Typ je naam en druk ENTER.',84);g.font='bold 40px monospace';L('> '+buf+(nowS%1<.5?'_':''),150,'#b8ffc8');g.font='22px monospace';L(`Nu: ${myName}`,210)}
  else if(tab==='KLEUR'){L('Druk op een cijfer voor je kleur:',84);COLS.forEach((c,i)=>{const x=20+(i%5)*120,y=104+Math.floor(i/5)*80;g.fillStyle=c;g.fillRect(x,y,56,56);if(i===myCol){g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(x-4,y-4,64,64)}g.fillStyle='#3cff6a';g.fillText(String((i+1)%10),x+64,y+36)});L(`Jouw kleur: ${COLNAMES[myCol]}`,290)}
- else{L('Kies 1-4 en druk START:',84);MODES.forEach((m,i)=>L(`${i===selMode?'▶':' '} ${i+1}. ${m.n}${m.min>1?'  (2+ spelers)':''}`,124+i*34,i===selMode?'#b8ffc8':'#3cff6a'))}
- g.fillStyle='#0f3a1a';g.fillRect(0,320,W,60);g.fillStyle='#3cff6a';g.font='20px monospace';g.fillText(`KAMER ${code} · ${plCount} spelers · ${G.ph==='lobby'?'MODUS '+MODES[selMode].k:'SPEL BEZIG'}`,16,345,608);g.fillText(isHost?'Jij bent de host':'START kan iedereen indrukken',16,370,608);scrT.needsUpdate=true}
+
+ g.fillStyle='#0f3a1a';g.fillRect(0,320,W,60);g.fillStyle='#3cff6a';g.font='20px monospace';g.fillText(`KAMER ${code} · ${plCount} spelers · ${G.ph==='lobby'?'LOBBY':'SPEL BEZIG'}`,16,345,608);g.fillText('Spelmodus kiezen: druk PLAY bij een standbeeld',16,370,608);scrT.needsUpdate=true}
 const keyBox=new THREE.Box3();
 function handKeys(h,pos){let hitK=null;for(const k of KEYS){if(Math.abs(pos.x-k.x)<.05&&Math.abs(pos.z-k.z)<k.w/2+.01&&pos.y>.69&&pos.y<.8){hitK=k;break}}if(hitK&&hitK!==h.key)pressKey(hitK,h);h.key=hitK;
- if(pos.distanceTo(stopBtn.position)<.2){if(!h.stop){h.stop=true;pressStop(h)}}else h.stop=false}
+ if(pos.distanceTo(stopBtn.position)<.2){if(!h.stop){h.stop=true;pressStop(h)}}else h.stop=false;
+ let sb=-1;for(const st of STATUES){if(Math.hypot(pos.x-st.x,pos.z-(st.z-.36))<.19&&pos.y>.98&&pos.y<1.25){sb=st.i;break}}if(sb>=0&&h.sb!==sb)pressPlay(sb,h);h.sb=sb}
 function pressStop(h){if(G.ph!=='play')return;stopN++;stopBtn.position.y=.8;setTimeout(()=>stopBtn.position.y=.84,200);sfx.key();if(h)buzz(h,.6,80);msg('SPEL STOPPEN…','#ff8a40')}
 function animKeys(dt){keyCd-=dt;for(const k of KEYS){if(k.t>0){k.t-=dt;k.m.position.y=.705;k.top.position.y=.7215}else{k.m.position.y=.715;k.top.position.y=.7315}}}
 
@@ -546,7 +606,7 @@ function vrUpdate(dt){dolly.updateMatrixWorld(true);
  dolly.updateMatrixWorld(true);bodyCollide();const on=groundCollide(dt,n>0);autoHeight(dt,n>0||!on);dolly.updateMatrixWorld(true);
  for(const h of hands){if(!h.src||!h.grip)continue;h.raw.copy(h.grip.position).applyMatrix4(dolly.matrixWorld);h.vel.subVectors(h.raw,h.prev).divideScalar(dt);
   h.mesh.position.copy(h.grab?h.anchor:h.raw);h.grip.getWorldQuaternion(h.mesh.quaternion);h.cd-=dt;
-  handKeys(h,h.raw);if(!tryTag(h,h.raw,false))tryHit(h,h.raw,h.vel.length(),tmp2.copy(h.vel),false)}}
+  handKeys(h,h.raw);const sp=h.vel.length();if(!tryTag(h,h.raw,false)&&!tryShove(h,h.raw,sp,tmp2.copy(h.vel),false))tryHit(h,h.raw,sp,tmp2.copy(h.vel),false)}}
 
 // ---------- pc-besturing ----------
 const keys={},ray=new THREE.Raycaster();
@@ -566,9 +626,34 @@ function pcUpdate(dt){if(keys.KeyQ||keys.ArrowLeft)yaw+=2.2*dt;if(keys.KeyE||key
  punchT=Math.max(0,punchT-dt);const pc=punchT>0?Math.sin((1-punchT/.25)*Math.PI):0;
  hands[1].mesh.position.copy(camera.localToWorld(tmp.set(.22,-.26,-.42-pc*.5)));hands[0].mesh.position.copy(camera.localToWorld(tmp.set(-.22,-.26,-.42)));
  hands.forEach(h=>{h.mesh.visible=true;camera.getWorldQuaternion(h.mesh.quaternion);h.cd-=dt});
- if(punchReq){punchReq=false;ray.setFromCamera({x:0,y:0},camera);ray.far=3;const hit0=ray.intersectObjects([...keyMeshes,stopBtn],false)[0];
-  if(hit0){if(hit0.object===stopBtn)pressStop(null);else pressKey(hit0.object.userData.key,null)}
-  else{const p=camera.localToWorld(new V3(0,0,-1.1)),d=camera.getWorldDirection(new V3());if(!tryTag(hands[1],p,true))tryHit(hands[1],p,10,d,true)}}}
+ if(punchReq){punchReq=false;ray.setFromCamera({x:0,y:0},camera);ray.far=3;const hit0=ray.intersectObjects([...keyMeshes,stopBtn,...plates],false)[0];
+  if(hit0){if(hit0.object===stopBtn)pressStop(null);else if(hit0.object.userData.play!==undefined)pressPlay(hit0.object.userData.play,null);else pressKey(hit0.object.userData.key,null)}
+  else{const p=camera.localToWorld(new V3(0,0,-1.1)),d=camera.getWorldDirection(new V3());if(!tryTag(hands[1],p,true)&&!tryShove(hands[1],p,12,d,true))tryHit(hands[1],p,10,d,true)}}}
+
+function buildStatues(){
+// 1. Versla het monster: stenen monster dat een klap krijgt van een gorilla, met bloedspatten
+{const g=new THREE.Group();g.position.set(SX[0],1,41.45);scene.add(g);const m=stoneMonster(stone,glowR,-.6);m.position.set(.2,0,.05);m.rotation.y=Math.PI*.85;g.add(m);
+ const gor=stoneGorilla(stone,new V3(-.25,.55,.25),new V3(.18,1.05,-.45),-.25);gor.position.set(-.35,0,-.2);gor.rotation.y=Math.PI+.5;gor.scale.setScalar(.75);g.add(gor);
+ for(let k=0;k<7;k++){const b=new THREE.Mesh(WG,bloodPaint);const s=rnd(.03,.07);b.scale.set(s,s,s*.3);b.position.set(rnd(-.1,.3),rnd(.7,1.2),rnd(-.2,.1));g.add(b)}}
+// 2. Wees het monster: rood stenen monster met armen omhoog en een gorilla in zijn klauw
+{const g=new THREE.Group();g.position.set(SX[1],1,41.5);scene.add(g);const m=stoneMonster(stoneR,glowR,-2.4);m.rotation.y=Math.PI;m.scale.setScalar(.6);g.add(m);
+ const gor=stoneGorilla(stone,new V3(-.3,.9,.1),new V3(.3,.9,.1));gor.scale.setScalar(.45);gor.position.set(0,1.35,-.35);gor.rotation.set(.4,Math.PI,.6);g.add(gor)}
+// 3. Infectie: oranje besmette gorilla tikt een stenen gorilla
+{const g=new THREE.Group();g.position.set(SX[2],1,41.4);scene.add(g);
+ const a=stoneGorilla(lavaM,new V3(-.3,.5,.1),new V3(.25,.85,.55),-.2);a.position.set(-.32,0,.12);a.rotation.y=Math.PI-.7;a.scale.setScalar(.8);g.add(a);
+ const b=stoneGorilla(stone,new V3(-.4,1.1,-.1),new V3(.35,.6,.2),.15);b.position.set(.33,0,-.12);b.rotation.y=Math.PI*.15+Math.PI;b.scale.setScalar(.8);g.add(b)}
+// 4. Overleven: gorilla op een stapel kratten naast een zandloper
+{const g=new THREE.Group();g.position.set(SX[3],1,41.45);scene.add(g);
+ [[0,.15,0,.36],[.02,.45,0,.3]].forEach(([x,y,z,s])=>{const c=new THREE.Mesh(geoBox,stoneD);c.scale.setScalar(s);c.position.set(x-.2,y,z);g.add(c)});
+ const gor=stoneGorilla(stone,new V3(-.3,1.15,.1),new V3(.3,1.15,.1));gor.scale.setScalar(.6);gor.position.set(-.2,.6,0);gor.rotation.y=Math.PI;g.add(gor);
+ const hg=new THREE.Group();hg.position.set(.35,0,-.05);g.add(hg);[[.05,0],[.55,Math.PI]].forEach(([y,r])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.04,12),stoneD);c.position.y=y;hg.add(c)});
+ const top=new THREE.Mesh(new THREE.ConeGeometry(.1,.24,12),new THREE.MeshLambertMaterial({color:0xbcd0dc,transparent:true,opacity:.45}));top.position.y=.41;top.rotation.x=Math.PI;hg.add(top);
+ const bot=top.clone();bot.position.y=.19;bot.rotation.x=0;hg.add(bot);const sand=new THREE.Mesh(new THREE.ConeGeometry(.07,.1,12),sandM);sand.position.y=.12;hg.add(sand);
+ [-1,1].forEach(s=>[-1,1].forEach(t=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.5,5),stoneD);p.position.set(s*.1,.3,t*.1);hg.add(p)}))}
+// spotlampjes op de beelden
+STATUES.forEach(st=>box(st.x,FH-.05,41.2,.5,.1,.5,lampMat,false));
+}
+buildStatues();
 
 // ---------- menu ----------
 const menu=$('menu'),hud=$('hud'),cross=$('cross'),nm=$('nm');
@@ -598,7 +683,7 @@ renderer.setAnimationLoop(t=>{const rdt=Math.min(1,Math.max(.001,(t-lastT)/1000)
  if(isHost)hostGame(rdt,pl);followGame();
  if(amAuth())authSim(dt,pl);processHits(pl);
  diffM();monVis(dt,pl);playerDamage(dt);updPowerups(dt);
- updP(dt);updStrands(dt);updChunks(dt);updSpurts(dt);updRemotes(dt,rs);animKeys(dt);
+ updP(dt);updStrands(dt);updChunks(dt);updSpurts(dt);updRemotes(dt,rs);animKeys(dt);animStatues(dt);
  // eigen lichaam voor de spiegel
  me.root.visible=me.armL.visible=me.armR.visible=mode!=='menu'&&!out;if(me.root.visible){camera.getWorldDirection(tmp);skinAvatar(me,myCol,inf);poseAvatar(me,HP,Math.atan2(tmp.x,tmp.z),hands[0].mesh.position,hands[1].mesh.position)}
  myFur.opacity=out?.35:1;myFur.color.set(inf?'#ff5010':iAmMon?'#8a1010':COLS[myCol]);
@@ -610,7 +695,7 @@ renderer.setAnimationLoop(t=>{const rdt=Math.min(1,Math.max(.001,(t-lastT)/1000)
  if(msgTm>0){msgTm-=dt;msgS.material.opacity=Math.min(1,msgTm)}else msgS.material.opacity=0;
  uiT-=dt;if(uiT<=0){uiT=.25;drawWrist();drawScreen();
   drawSB(pl.filter(p=>p.p||p.me).map(p=>({n:p.n,c:p.c,dm:p.dm,de:p.de,me:p.me,st:G.ph==='lobby'?'':p.id===G.mp&&G.md===1?'MONSTER':p.inf?'BESMET':p.out?'UIT':''})));
-  if(mode==='pc')hud.textContent=myPh==='play'?`${MODES[G.md].k} · ${mmss(G.tl)} · ${status()||'Leven '+Math.max(0,Math.round(hp))}${G.md!==2?' · Monster '+(M.st===1?Math.ceil(M.hp)+'/'+M.mx:M.st===2?'verdoofd':'verslagen'):''}`:`Lobby · kamer ${code} · ${plCount} spelers · loop naar de computer (klik op de toetsen)`}
+  if(mode==='pc')hud.textContent=myPh==='play'?`${MODES[G.md].k} · ${mmss(G.tl)} · ${status()||'Leven '+Math.max(0,Math.round(hp))}${G.md!==2?' · Monster '+(M.st===1?Math.ceil(M.hp)+'/'+M.mx:M.st===2?'verdoofd':'verslagen'):''}`:`Lobby · kamer ${code} · ${plCount} spelers · klik op PLAY bij een standbeeld om te beginnen`}
  renderer.render(scene,camera)});
 
 // ---------- andere spelers ----------
@@ -618,6 +703,7 @@ function updRemotes(dt,rs){const seen=new Set();const k=Math.min(1,dt*14);
  for(const p of rs){const q=p.presence;if(!arr3(q.h))continue;seen.add(p.peer);let a=avatars.get(p.peer);const c=clamp(num(q.c,0)|0,0,9);if(!a){a=makeAvatar(c,false);avatars.set(p.peer,a);a.root.position.set(q.h[0],q.h[1],q.h[2])}a.q=q;
   const nm0=str(q.n,'Gorilla');if(nm0!==a.name){a.name=nm0;const g=a.tagC.getContext('2d');g.clearRect(0,0,256,64);g.font='bold 34px sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,8,256,48);g.fillStyle='#fff';g.fillText(nm0,128,44);a.tagT.needsUpdate=true}
   skinAvatar(a,c,q.inf===1);const isMonP=G.ph!=='lobby'&&G.md===1&&p.peer===G.mp;const vis=q.p===1&&q.out!==1&&!isMonP&&q.hp>0;
+  const qhp=num(q.hp,100);if(a.lastHp!==undefined&&q.p===1&&!isMonP&&inLobby(a.root.position)===false){if(qhp<=0&&a.lastHp>0&&a.root.visible)gorillaExplode(a,a.l.position,a.r.position);else if(qhp>0&&qhp<a.lastHp-1&&a.root.visible){const rt=a.root;hurtGore(()=>rt.position,false)}}a.lastHp=qhp;
   a.root.visible=a.l.visible=a.r.visible=vis;
   a.root.position.lerp(tmp.set(q.h[0],q.h[1],q.h[2]),k);if(arr3(q.l))a.l.position.lerp(tmp.set(q.l[0],q.l[1],q.l[2]),k);if(arr3(q.r))a.r.position.lerp(tmp.set(q.r[0],q.r[1],q.r[2]),k);
   poseAvatar(a,a.root.position,num(q.h[3],0),a.l.position,a.r.position)}
