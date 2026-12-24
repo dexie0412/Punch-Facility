@@ -66,7 +66,10 @@ Raakt het monster een gorilla, dan komen er bloed en slierten vanaf zijn klauw. 
 
 ## Multiplayer
 
-Multiplayer gebruikt de room-functie van Claude-artifacts en werkt dus alleen als je de game als Claude-artifact opent. Spelers met dezelfde kamercode spelen samen; de speler die het eerst in de kamer zat is de host en houdt het spel bij. De versie op GitHub Pages speel je **solo**. Voor multiplayer buiten Claude heb je een eigen server nodig, bijvoorbeeld met WebSockets.
+Spelers met dezelfde **kamercode** spelen samen (standaard `PUBLIEK`). De speler die het eerst in de kamer zat, houdt de tijd en de winnaar bij.
+
+- **Via GitHub Pages en de Quest-app:** multiplayer loopt via internet met [PeerJS](https://peerjs.com). Je hebt geen eigen server nodig. De spelers verbinden direct met elkaar; de eerste in de kamer stuurt alles door. Sommige school- of bedrijfsnetwerken blokkeren dit; dan speel je solo.
+- **Via de Claude-artifact:** multiplayer loopt via Claude. Dat werkt alleen voor ingelogde spelers die je **uitnodigt via Delen**. Wie de game via een **openbare link** opent, speelt solo.
 
 ## Lokaal testen
 

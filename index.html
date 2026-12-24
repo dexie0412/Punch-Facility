@@ -397,10 +397,36 @@ let room=null,myPeer=null,code='PUBLIEK',netT=0,isHost=true,plCount=1;
 const lastSeq=new Map(),lastReq=new Map(),avatars=new Map(),tagCd=new Map();
 const num=(v,d)=>Number.isFinite(v)?v:d,arr3=a=>Array.isArray(a)&&a.length>=3&&Number.isFinite(a[0])&&Number.isFinite(a[1])&&Number.isFinite(a[2]),str=(v,d,n=16)=>(typeof v==='string'&&v?v:d).slice(0,n);
 function remotes(){if(!room)return[];try{return room.peers().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence&&p.presence.v===2&&p.presence.rc===code)}catch(e){return[]}}
-(async()=>{try{room=await window.claude?.use?.('room')}catch(e){room=null}
- if(!room){$('net').textContent='Solo: multiplayer is in deze weergave niet beschikbaar.';return}
+let p2p=null;const inClaude=!!window.claude?.use;
+(async()=>{try{room=window.claude?.use?await window.claude.use('room'):null}catch(e){room=null}
+ if(!room){startP2P();return}
  room.onPeers(()=>{const m=room.peers().find(p=>p.sameTab);if(m)myPeer=m.peer;updNetText()},()=>{$('net').textContent='Solo: geen verbinding met multiplayer.';room=null})})();
-function updNetText(){const n=remotes().length+1;$('net').textContent=room?`Multiplayer aan · kamer ${code} · ${n} ${n===1?'speler':'spelers'}`:'Solo'}
+function updNetText(){const n=remotes().length+1;$('net').textContent=room?`Multiplayer aan${p2p?' (internet)':''} · kamer ${code} · ${n} ${n===1?'speler':'spelers'}`:'Solo'}
+// ---------- multiplayer buiten Claude (GitHub Pages / Quest-app): PeerJS ----------
+// De eerste speler met een kamercode wordt de "hub"; de rest verbindt met hem. De hub stuurt iedereens presence door.
+function startP2P(){if(!window.RTCPeerConnection){$('net').textContent='Solo: deze browser kan geen multiplayer.';return}
+ $('net').textContent='Multiplayer verbinden…';const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+ sc.onload=()=>{try{p2p=makeP2P();room=p2p;p2p.join(code);setTimeout(()=>{if(!p2p.ok())$('net').textContent=inClaude?'Solo: open de game via een uitnodiging (niet de openbare link) of via GitHub Pages om samen te spelen.':'Solo: geen verbinding met de multiplayer-server (blokkeert je netwerk het?).'},10000);room.onPeers(()=>{const m=room.peers().find(p=>p.sameTab);if(m)myPeer=m.peer;updNetText()})}catch(e){$('net').textContent='Solo: multiplayer lukt niet.'}};
+ sc.onerror=()=>{$('net').textContent='Solo: multiplayer kon niet laden (geen internet?).'};document.head.appendChild(sc)}
+function makeP2P(){let mine={},others={},myP=null,peer=null,hubConn=null,isHubP=false,cur=null,gen=0;const conns=new Map();
+ const q=new URLSearchParams(location.search).get('ps');const opts=q?{host:q.split(':')[0],port:+q.split(':')[1]||9000,path:'/',secure:false,debug:0}:{debug:0};
+ const stop=()=>{gen++;try{peer?.destroy()}catch(e){}peer=null;hubConn=null;conns.clear();others={};isHubP=false};
+ const retry=g=>setTimeout(()=>{if(g===gen)start(cur)},rnd(800,2200));
+ function start(c){stop();cur=c;const g=gen,hid='punchfacility-'+c.toLowerCase();let h;try{h=new Peer(hid,opts)}catch(e){return}
+  h.on('open',id=>{if(g!==gen)return;peer=h;myP=id;isHubP=true;h.on('connection',cn=>{conns.set(cn.peer,cn);cn.on('data',d=>{if(d&&d.t==='p'&&d.p&&typeof d.p==='object')others[cn.peer]={p:d.p,t:Date.now()}});cn.on('close',()=>{conns.delete(cn.peer);delete others[cn.peer]})})});
+  h.on('error',e=>{if(g!==gen)return;if(e.type==='unavailable-id'){try{h.destroy()}catch(x){}client(hid,g)}else if(!peer)retry(g)});
+  h.on('disconnected',()=>{if(g===gen)try{h.reconnect()}catch(e){}})}
+ function client(hid,g){let p;try{p=new Peer(opts)}catch(e){return}
+  p.on('open',id=>{if(g!==gen)return;peer=p;myP=id;isHubP=false;const cn=p.connect(hid,{reliable:false});hubConn=cn;
+   cn.on('data',d=>{if(!d||d.t!=='all'||typeof d.all!=='object')return;const o={},now=Date.now();for(const [k,v] of Object.entries(d.all))if(k!==id&&v&&typeof v==='object')o[k]={p:v,t:now};others=o});
+   cn.on('close',()=>{if(g===gen){hubConn=null;retry(g)}});cn.on('error',()=>{if(g===gen)retry(g)})});
+  p.on('error',()=>{if(g===gen)retry(g)})}
+ setInterval(()=>{if(!peer)return;const now=Date.now();
+  if(isHubP){for(const k in others)if(now-others[k].t>5000)delete others[k];const all={[myP]:mine};for(const k in others)all[k]=others[k].p;for(const cn of conns.values())if(cn.open)try{cn.send({t:'all',all})}catch(e){}}
+  else if(hubConn&&hubConn.open)try{hubConn.send({t:'p',p:mine})}catch(e){}},66);
+ return{presence:async p=>{for(const k in p){if(p[k]===null)delete mine[k];else mine[k]=p[k]}},
+  peers:()=>[{peer:myP||'me',sameTab:true,isMe:true,kind:'viewer',presence:mine},...Object.entries(others).map(([k,v])=>({peer:k,sameTab:false,isMe:false,kind:'viewer',presence:v.p}))],
+  onPeers:fn=>{setTimeout(()=>fn({}),10);const iv=setInterval(()=>fn({}),700);return()=>clearInterval(iv)},join:start,ok:()=>!!peer}}
 const r2=v=>Math.round(v*100)/100;
 function aliveNow(){return mode!=='menu'&&hp>0&&!out}
 function publish(){if(!room)return;camera.getWorldDirection(tmp);const h=[r2(HP.x),r2(HP.y),r2(HP.z),r2(Math.atan2(tmp.x,tmp.z))];const p3=o=>[r2(o.mesh.position.x),r2(o.mesh.position.y),r2(o.mesh.position.z)];
@@ -414,7 +440,7 @@ function syncNet(rs){const ids=rs.map(p=>p.peer);if(!rs.length){isHost=true}else
  if(!amAuth()&&G.ph!=='lobby'){const authId=G.md===1?G.mp:[myPeer,...ids].filter(Boolean).sort()[0];const m=rs.find(p=>p.peer===authId)?.presence?.m;
   if(m&&typeof m==='object'&&(num(m.gid,-1)|0)===G.id)M={gid:G.id,x:num(m.x,M.x),y:num(m.y,0),z:num(m.z,M.z),ry:num(m.ry,M.ry),hp:num(m.hp,M.hp),mx:Math.max(1,num(m.mx,M.mx)),a:[num(m.a?.[0],M.a[0]),num(m.a?.[1],M.a[1])],st:[0,1,2].includes(m.st)?m.st:1,tm:num(m.tm,0),rd:num(m.rd,1)|0,k:str(m.k,'',16)}}}
 function spawnIdx(){const ids=[myId(),...remotes().filter(p=>p.presence.p===1).map(p=>p.peer)].sort();return Math.max(0,ids.indexOf(myId()))}
-function setCode(c){c=c.replace(/[^A-Z0-9]/g,'').slice(0,10);if(!c)return;code=c;G={ph:'lobby',md:0,id:0,tl:0,mp:'',p0:'',win:'',k:0,last:'',el:0,nt:'',ni:0};myGid=-1;lastSeq.clear();lastReq.clear();if(myPh!=='lobby'&&mode!=='menu')toLobby();msg(`KAMER ${code}`,'#f2c230');updNetText()}
+function setCode(c){c=c.replace(/[^A-Z0-9]/g,'').slice(0,10);if(!c)return;code=c;if(p2p)p2p.join(c);G={ph:'lobby',md:0,id:0,tl:0,mp:'',p0:'',win:'',k:0,last:'',el:0,nt:'',ni:0};myGid=-1;lastSeq.clear();lastReq.clear();if(myPh!=='lobby'&&mode!=='menu')toLobby();msg(`KAMER ${code}`,'#f2c230');updNetText()}
 
 // ---------- spelverloop (de host beslist) ----------
 function note(t){G.nt=t;G.ni++}
