@@ -1,6 +1,6 @@
 # Punch Facility
 
-Een VR-game voor de **Meta Quest 3 en 3S** (werkt ook op pc). Iets is ontsnapt uit sector 7: beweeg als een gorilla, sla het monster aan stukken en overleef samen met je vrienden.
+Een VR-game voor de **Meta Quest 3 en 3S** (alleen VR). Iets is ontsnapt uit sector 7: beweeg als een gorilla, sla het monster aan stukken en overleef samen met je vrienden.
 
 De hele game staat in één bestand: `index.html`. Hij draait in de browser (WebXR) en gebruikt [three.js](https://threejs.org) via een CDN.
 
@@ -19,18 +19,18 @@ De hele game staat in één bestand: `index.html`. Hij draait in de browser (Web
 
 ## In de Meta Horizon Store
 
-Wil je de game als echte Quest-app in de Store zetten? Volg het stappenplan in [STORE.md](STORE.md).
+Testen op je eigen Quest en de game als echte app in de Store zetten: volg het stappenplan in [STORE.md](STORE.md). De app (APK) wordt automatisch gebouwd in **Actions → Quest-app bouwen**.
 
 ## Besturing
 
-| | Quest | Pc |
-|---|---|---|
-| Lopen | Duw met je handen tegen de vloer en de muren, net als in Gorilla Tag | WASD |
-| Springen / klimmen | Zwaai en laat los | Spatie |
-| Hoogte | Gaat vanzelf: de game meet hoe lang je bent en maakt je gorilla-klein | – |
-| Kijken / draaien | Je hoofd, rechter joystick draait 45° | Muis (Q/E of pijltjes kan ook) |
-| Slaan | Sla echt: hoe sneller, hoe meer schade | Klik |
-| Menu | Verlaat VR | Esc |
+| | Quest |
+|---|---|
+| Lopen | Duw met je handen tegen de vloer en de muren, net als in Gorilla Tag |
+| Springen / klimmen | Zwaai en laat los |
+| Hoogte | Gaat vanzelf: de game meet hoe lang je bent en maakt je gorilla-klein |
+| Kijken / draaien | Je hoofd, rechter joystick draait 45° |
+| Slaan | Sla echt: hoe sneller, hoe meer schade |
+| Menu | Verlaat VR |
 
 Je leven, de ronde en het leven van het monster zie je op je linkerpols en op het scorebord aan de muur.
 
