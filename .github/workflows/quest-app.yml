@@ -1,0 +1,87 @@
+name: Quest-app bouwen
+
+# Bouwt de Meta Quest-app (APK) van Punch Facility.
+# Start hem met de hand via Actions -> "Quest-app bouwen" -> Run workflow,
+# of automatisch als het manifest, de iconen of dit bestand veranderen.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'quest-app/**'
+      - 'manifest.webmanifest'
+      - 'icons/**'
+      - '.github/workflows/quest-app.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Bubblewrap (Meta Quest) installeren
+        run: npm install -g @meta-quest/bubblewrap-cli@1.24.1
+
+      - name: Bubblewrap naar Java en de Android SDK wijzen
+        run: |
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          cat ~/.bubblewrap/config.json
+
+      - name: Versienummer zetten
+        run: |
+          cd quest-app
+          jq --argjson c ${{ github.run_number }} --arg n "1.0.${{ github.run_number }}" '.appVersionCode=$c | .appVersionName=$n | .appVersion=$n' twa-manifest.json > t.json && mv t.json twa-manifest.json
+
+      - name: Ondertekeningssleutel klaarzetten
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          cd quest-app
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android.keystore
+            PW="$KEYSTORE_PASSWORD"
+            echo "SLEUTEL=jouw eigen sleutel (geschikt voor de Store)" >> $GITHUB_ENV
+          else
+            PW=punchtest123
+            keytool -genkeypair -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass $PW -keypass $PW -dname "CN=Punch Facility Test" -noprompt
+            echo "SLEUTEL=TESTSLEUTEL (alleen om te testen, niet voor de Store)" >> $GITHUB_ENV
+          fi
+          echo "::add-mask::$PW"
+          echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$PW" >> $GITHUB_ENV
+          echo "BUBBLEWRAP_KEY_PASSWORD=$PW" >> $GITHUB_ENV
+          echo "SHA256=$(keytool -list -v -keystore android.keystore -alias android -storepass $PW | grep 'SHA256:' | awk '{print $2}')" >> $GITHUB_ENV
+
+      - name: Android-project maken
+        run: cd quest-app && bubblewrap update --skipVersionUpgrade
+
+      - name: APK bouwen
+        run: cd quest-app && bubblewrap build --skipPwaValidation
+
+      - name: assetlinks.json maken
+        run: |
+          cd quest-app
+          cat > assetlinks.json <<JSON
+          [{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.dexie0412.punchfacility","sha256_cert_fingerprints":["$SHA256"]}}]
+          JSON
+          mkdir -p out && cp app-release-signed.apk out/PunchFacility-${{ github.run_number }}.apk && cp assetlinks.json out/
+          echo "## Quest-app klaar" >> $GITHUB_STEP_SUMMARY
+          echo "- Versie: 1.0.${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Ondertekend met: $SLEUTEL" >> $GITHUB_STEP_SUMMARY
+          echo "- Download de APK hieronder bij **Artifacts**." >> $GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PunchFacility-quest-app-${{ github.run_number }}
+          path: quest-app/out/

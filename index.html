@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Punch Facility</title>
-<meta name="claude:search" content="Een WebXR-game voor Meta Quest 3 en 3S met een casual lobby, spiegel, computer voor kamercodes en standbeelden met een PLAY-knop voor vier spelmodi, waarin spelers bewegen door met hun handen tegen de vloer en muren te duwen, zoals in Gorilla Tag. Samen sla je een monster in stukken, met bloedspatten, afgerukte armen en uitrekkende slierten. Multiplayer horror-brawler die ook op pc speelbaar is met WASD en muis.">
+<meta name="claude:search" content="Een VR-game (alleen VR) voor Meta Quest 3 en 3S met een casual lobby, spiegel, computer voor kamercodes en standbeelden met een PLAY-knop voor vier spelmodi, waarin spelers bewegen door met hun handen tegen de vloer en muren te duwen, zoals in Gorilla Tag. Samen sla je een monster in stukken, met bloedspatten, afgerukte armen en uitrekkende slierten. Multiplayer horror-brawler in VR.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#0b0d10">
@@ -34,7 +34,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--hz);outline-off
 button{font:400 18px Bungee,Impact,sans-serif;min-height:52px;padding:0 22px;border:0;border-radius:10px;cursor:pointer;color:#fff;transition:filter .15s,transform .1s}
 button:hover{filter:brightness(1.15)}button:active{transform:translateY(1px)}
 #vr{background:var(--red);flex:1 1 200px}
-#pc{background:#2b3036;flex:1 1 160px}
+#pc{background:#2b3036;flex:1 1 160px}#pc[hidden]{display:none}
 #st{font-size:14px;color:var(--hz);min-height:22px;margin:0 0 6px}
 #net{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#9fd18b;margin:0 0 14px;padding:4px 12px;border-radius:999px;background:#13201a;border:1px solid #2a4a30}
 #net::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
@@ -53,7 +53,7 @@ b{color:#fff}
   <input id="nm" maxlength="16" autocomplete="off">
   <div class="btns">
    <button id="vr">Start VR</button>
-   <button id="pc">Speel op pc</button>
+   <button id="pc" hidden>Speel op pc</button>
   </div>
   <p id="st"></p>
   <p id="net">Multiplayer verbinden…</p>
@@ -62,7 +62,7 @@ b{color:#fff}
    <li><b>Spelmodi:</b> bij elk <b>standbeeld</b> hoort een spelmodus. Druk op de groene <b>PLAY</b>-knop om met je kamer te beginnen.</li>
    <li><b>Lopen:</b> duw met je handen tegen de vloer en muren, net als in Gorilla Tag. Je hoogte stelt zich vanzelf in.</li>
    <li><b>Vechten:</b> sla hard: hoe sneller je slag, hoe meer schade. In Infectie tik je anderen met je hand.</li>
-   <li><b>Pc:</b> WASD lopen, muis kijken, spatie springen, klik om te slaan of een knop in te drukken, Esc voor menu.</li>
+   <li><b>Alleen VR:</b> zet je Meta Quest 3 of 3S op en druk op Start VR. Pak je controllers in je handen.</li>
   </ul>
  </div>
 </div>
@@ -138,22 +138,45 @@ const sign2=new THREE.Mesh(new THREE.PlaneGeometry(3,.6),new THREE.MeshLambertMa
 sign2.position.set(9,3.2,.31);scene.add(sign2);
 
 // ---------- lobby (casual) ----------
-// Losse ruimte ten noorden van de facility: x -9..9, z 30..46. Hier kun je vrij rondlopen, klimmen en elkaar wegslaan.
-const lobFloorT=tex(256,256,(g,w,h)=>{g.fillStyle='#2c3036';g.fillRect(0,0,w,h);grain(g,w,h,3000);g.fillStyle='#363b42';for(let y=0;y<h;y+=64)for(let x=(y/64%2)*64;x<w;x+=128)g.fillRect(x,y,64,64)},9,8);
-box(0,-.5,38,19,1,17,new THREE.MeshLambertMaterial({map:lobFloorT}));box(0,FH+.5,38,19,1,17,ceilMat);
-const lobWall=new THREE.MeshLambertMaterial({color:0x3b4048});
-box(0,FH/2,29.5,19,FH,1,lobWall);box(0,FH/2,46.5,19,FH,1,lobWall);box(-9.5,FH/2,38,1,FH,17,lobWall);box(9.5,FH/2,38,1,FH,17,lobWall);
-for(let x=-8.5;x<=8.5;x+=1)box(x,.03,39.4,.5,.06,.12,new THREE.MeshBasicMaterial({color:0xf2c230}),false);
-[[-5,33],[5,33],[-5,42],[5,42]].forEach(([x,z])=>box(x,FH-.05,z,1.4,.1,.4,lampMat,false));
-crate(-7.9,31.4);crate(-7.9,32.6);crate(-7.9,32,1,1);crate(6.8,31.2,.8);crate(-8.2,44.6,1.2);crate(8.2,44.8,1);
+// Losse ruimte ten noorden van de facility: x -9..9, z 30..46. Vrij rondlopen, klimmen en elkaar wegslaan.
+const lobFloorT=tex(512,512,(g,w,h)=>{g.fillStyle='#24282e';g.fillRect(0,0,w,h);grain(g,w,h,9000);g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;for(let i=0;i<=w;i+=128){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}for(let i=0;i<10;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.03})`;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,rnd(30,90),rnd(10,30),Math.random()*3,0,7);g.fill()}},4.5,4);
+const panelT=tex(256,256,(g,w,h)=>{g.fillStyle='#2d3a40';g.fillRect(0,0,w,h);grain(g,w,h,5000);g.strokeStyle='#1c262b';g.lineWidth=4;g.strokeRect(4,4,w-8,h-8);g.beginPath();g.moveTo(w/2,4);g.lineTo(w/2,h-4);g.stroke();g.fillStyle='#4b5b63';for(const [x,y] of [[14,14],[w-14,14],[14,h-14],[w-14,h-14],[w/2-12,14],[w/2+12,14],[w/2-12,h-14],[w/2+12,h-14]]){g.beginPath();g.arc(x,y,4,0,7);g.fill()}g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,h*.78,w,h*.22)},4,1);
+const panelT2=panelT.clone();panelT2.repeat.set(4.5,1);panelT2.needsUpdate=true;
+const lobFloorM=new THREE.MeshLambertMaterial({map:lobFloorT}),wallM1=new THREE.MeshLambertMaterial({map:panelT2}),wallM2=new THREE.MeshLambertMaterial({map:panelT});
+box(0,-.5,38,19,1,17,lobFloorM);box(0,FH+.5,38,19,1,17,new THREE.MeshLambertMaterial({color:0x15191c}));
+box(0,FH/2,29.5,19,FH,1,wallM1);box(0,FH/2,46.5,19,FH,1,wallM1);box(-9.5,FH/2,38,1,FH,17,wallM2);box(9.5,FH/2,38,1,FH,17,wallM2);
+// geel-zwarte rand op de vloer langs de muren
+const hzT=tex(256,32,(g,w,h)=>{for(let x=-h;x<w+h;x+=32){g.fillStyle='#e8b818';g.beginPath();g.moveTo(x,h);g.lineTo(x+16,h);g.lineTo(x+16+h,0);g.lineTo(x+h,0);g.fill();g.fillStyle='#141414';g.beginPath();g.moveTo(x+16,h);g.lineTo(x+32,h);g.lineTo(x+32+h,0);g.lineTo(x+16+h,0);g.fill()}},6,1);
+const hzM=new THREE.MeshLambertMaterial({map:hzT});
+[[0,30.15,18.6,.3],[0,45.85,18.6,.3],[-8.85,38,.3,15.4],[8.85,38,.3,15.4]].forEach(([x,z,w,d])=>{const m=box(x,.012,z,w,.02,d,hzM,false);if(d>w)m.rotation.y=Math.PI/2,m.scale.set(d,.02,w)});
+// lichtstrips (turquoise) en plinten
+const stripM=new THREE.MeshBasicMaterial({color:0x34e0d0}),stripM2=new THREE.MeshBasicMaterial({color:0xffb040});
+[[0,30.02,18.4,.04],[0,45.98,18.4,.04]].forEach(([x,z,w,d])=>{box(x,2.9,z,w,.06,d,stripM,false);box(x,.25,z,w,.04,d,stripM2,false)});
+[[-8.98,38,.04,16.4],[8.98,38,.04,16.4]].forEach(([x,z,w,d])=>{box(x,2.9,z,w,.06,d,stripM,false);box(x,.25,z,w,.04,d,stripM2,false)});
+// plafondbalken en lampen
+for(let z=31.5;z<46;z+=3)box(0,FH-.18,z,19,.3,.25,new THREE.MeshLambertMaterial({color:0x22292d}),false);
+[[-5,33],[5,33],[-5,42],[5,42],[0,37.5]].forEach(([x,z])=>box(x,FH-.36,z,1.6,.06,.5,lampMat,false));
+// logo in het midden van de vloer
+const logo=new THREE.Mesh(new THREE.CircleGeometry(1.6,40),new THREE.MeshLambertMaterial({map:tex(512,512,(g,w)=>{g.clearRect(0,0,w,w);g.strokeStyle='#e8b818';g.lineWidth=22;g.beginPath();g.arc(w/2,w/2,w/2-16,0,7);g.stroke();g.lineWidth=6;g.beginPath();g.arc(w/2,w/2,w/2-52,0,7);g.stroke();g.fillStyle='#e8b818';g.font='bold 200px Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('PF',w/2,w/2-10);g.font='bold 40px Impact, sans-serif';g.fillText('PUNCH FACILITY',w/2,w/2+120)}),transparent:true,polygonOffset:true,polygonOffsetFactor:-1}));
+logo.rotation.x=-Math.PI/2;logo.rotation.z=Math.PI;logo.position.set(0,.006,35.6);scene.add(logo);
+// meubels: bank, automaat, kratten, tafel
+const sofaM=new THREE.MeshLambertMaterial({color:0x6b2a24,flatShading:true});
+box(-7.9,.25,39,1,.5,2.6,sofaM);box(-8.35,.7,39,.3,.9,2.6,sofaM);[37.75,40.25].forEach(z=>box(-7.9,.45,z,1,.4,.25,sofaM));
+box(-6.6,.25,39,.7,.5,1,new THREE.MeshLambertMaterial({color:0x3a2c22}));
+const vend=new THREE.Group();vend.position.set(-8.55,0,33.4);scene.add(vend);box(-8.55,1.05,33.4,.8,2.1,1.1,new THREE.MeshLambertMaterial({color:0x1a4fa0}));
+const vfront=new THREE.Mesh(new THREE.PlaneGeometry(.95,1.5),new THREE.MeshBasicMaterial({map:tex(256,400,(g,w,h)=>{g.fillStyle='#0b1e3a';g.fillRect(0,0,w,h);g.fillStyle='#ffe066';g.font='bold 34px Impact, sans-serif';g.textAlign='center';g.fillText('PUNCH COLA',w/2,46);const cs=['#e03a3a','#f2c230','#3ad06a','#3aa0f0'];for(let r=0;r<5;r++)for(let c=0;c<4;c++){g.fillStyle=cs[(r+c)%4];g.fillRect(22+c*56,72+r*62,36,48);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(26+c*56,76+r*62,8,40)}})}));
+vfront.position.set(-8.14,1.2,33.4);vfront.rotation.y=Math.PI/2;scene.add(vfront);
+crate(-8,31.2);crate(-6.9,31.2);crate(-7.45,31.2,1,1);crate(7.9,44.9,1.1);crate(6.8,45.1,.8);crate(7.4,44.9,.8,1.1);
 const LOBBY=new V3(0,0,33);
 const inLobby=p=>p.z>29.6&&p.z<46.4&&p.x>-9.4&&p.x<9.4;
-// spiegel (noordmuur)
-const mirror=new Reflector(new THREE.PlaneGeometry(4.6,2.6),{textureWidth:768,textureHeight:434,color:0xc4ccd4,clipBias:.003});
-mirror.position.set(-4.3,1.55,45.96);mirror.rotation.y=Math.PI;mirror.camera.layers.enable(3);scene.add(mirror);
-box(-4.3,1.55,45.99,4.9,2.9,.04,new THREE.MeshLambertMaterial({color:0x1a1a1a}),false);
-const lobSign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.6),new THREE.MeshBasicMaterial({map:label('PUNCH FACILITY · LOBBY',512,90,'#f2c230','#141414','bold 46px Impact, sans-serif')}));
-lobSign.position.set(4,2.4,45.97);lobSign.rotation.y=Math.PI;scene.add(lobSign);
+// spiegel (noordmuur) en neonbord
+const mirror=new Reflector(new THREE.PlaneGeometry(4.6,2.5),{textureWidth:768,textureHeight:418,color:0xc4ccd4,clipBias:.003});
+mirror.position.set(-4.3,1.45,45.96);mirror.rotation.y=Math.PI;mirror.camera.layers.enable(3);scene.add(mirror);
+box(-4.3,1.45,45.99,4.9,2.8,.04,new THREE.MeshLambertMaterial({color:0x111416}),false);box(-4.3,.07,45.85,4.9,.14,.3,stripM2,false);
+const neon=new THREE.Mesh(new THREE.PlaneGeometry(5.2,1.1),new THREE.MeshBasicMaterial({transparent:true,map:tex(1024,216,(g,w,h)=>{g.clearRect(0,0,w,h);g.font='bold 150px Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff3030';g.shadowBlur=30;g.fillStyle='#ff6a5a';g.fillText('PUNCH FACILITY',w/2,h/2+6);g.shadowBlur=0;g.fillStyle='#ffe0d8';g.fillText('PUNCH FACILITY',w/2,h/2+6)})}));
+neon.position.set(3.6,3.45,45.96);neon.rotation.y=Math.PI;scene.add(neon);
+const lobSign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.55),new THREE.MeshBasicMaterial({map:label('LOBBY · KIES EEN STANDBEELD',512,84,'#e8b818','#141414','bold 40px Impact, sans-serif')}));
+lobSign.position.set(4,2.45,45.97);lobSign.rotation.y=Math.PI;scene.add(lobSign);
 const lobSign2=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.5),new THREE.MeshBasicMaterial({map:label('← COMPUTER      SPIEGEL →',512,76,'#1a1d22','#ffffff','bold 36px sans-serif')}));
 lobSign2.position.set(4,1.85,45.97);lobSign2.rotation.y=Math.PI;scene.add(lobSign2);
 const MODES=[
@@ -180,7 +203,7 @@ function stoneMonster(mat,eyes,armRot){const m=mon.clone(true);m.traverse(o=>{if
  m.children.forEach(c=>{if(c.children.length>4){c.children.forEach(cc=>{if(cc.isGroup&&cc.children.some(x=>x.geometry?.type==='CylinderGeometry')&&Math.abs(cc.position.x)>.4)cc.rotation.x=armRot})}});
  m.scale.setScalar(.55);return m}
 const STATUES=[],plates=[];
-const SX=[-6.6,-2.2,2.2,6.6];
+const SX=[6.6,2.2,-2.2,-6.6];
 function pedestal(i){const x=SX[i],z=41.2;box(x,.5,z,1.5,1,1.2,stoneD);
  const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.62),new THREE.MeshBasicMaterial({map:tex(512,236,(g)=>{g.fillStyle='#14161a';g.fillRect(0,0,512,236);g.fillStyle='#f2c230';g.fillRect(0,0,512,8);g.font='bold 40px Impact, sans-serif';g.fillStyle='#f2c230';g.fillText(`${i+1}. ${MODES[i].n}`,18,58,476);g.fillStyle='#e8e4da';g.font='24px sans-serif';MODES[i].d.forEach((t,k)=>g.fillText(t,18,104+k*32,476));g.fillStyle='#9aa';g.font='20px sans-serif';g.fillText(MODES[i].min>1?'Minstens 2 spelers':'Kan ook alleen',18,208)})}));
  pl.position.set(x,.52,z-.605);pl.rotation.y=Math.PI;scene.add(pl);
@@ -192,6 +215,7 @@ function pedestal(i){const x=SX[i],z=41.2;box(x,.5,z,1.5,1,1.2,stoneD);
  cap.userData.play=i;lt.userData.play=i;
  const st={i,x,z,btn,cap,lt,t:0,glow:0};STATUES.push(st);plates.push(cap,lt);return st}
 [0,1,2,3].forEach(pedestal);
+[0x22c24a,0xd02020,0xff6a10,0x3aa0f0].forEach((c,i)=>{const r=new THREE.Mesh(new THREE.RingGeometry(.95,1.08,40),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85}));r.rotation.x=-Math.PI/2;r.position.set(SX[i],.008,41.2);scene.add(r);const cone=new THREE.Mesh(new THREE.ConeGeometry(1.05,3.4,24,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.07,depthWrite:false,side:THREE.DoubleSide}));cone.position.set(SX[i],FH-1.75,41.2);scene.add(cone)});
 function pressPlay(i,h){const st=STATUES[i];if(st.t>0)return;st.t=.3;sfx.key();if(h)buzz(h,.7,90);
  if(G.ph!=='lobby'){msg('ER LOOPT AL EEN SPEL','#ff8a40');return}selMode=i;reqN++;st.glow=1.2;msg(`${MODES[i].n}: START!`,'#22ff66')}
 function animStatues(dt){for(const st of STATUES){st.t-=dt;st.glow=Math.max(0,st.glow-dt);const d=st.t>0?-.03:0;st.cap.position.y=.08+d;st.lt.position.y=.116+d;st.cap.material.color.setHex(st.glow>0&&Math.sin(nowS*20)>0?0x9dffb4:0x22c24a)}}
@@ -692,8 +716,9 @@ function enterVR(){ac();$('st').textContent='';
  navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}).then(async s=>{renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(s);startPlay('vr');
   s.addEventListener('end',()=>{toMenu()})}).catch(err=>{$('st').textContent='VR starten lukt niet hier. Open de pagina los in de Meta Quest Browser en probeer opnieuw. ('+String(err&&err.name||err).slice(0,60)+')'})}
 $('vr').addEventListener('click',enterVR);
+if(new URLSearchParams(location.search).has('pc'))$('pc').hidden=false;
 $('pc').addEventListener('click',()=>{ac();startPlay('pc');hud.hidden=false;cross.hidden=false;try{const r=canvas.requestPointerLock();r?.catch?.(()=>{})}catch(e){}});
-if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)$('st').textContent='Op dit apparaat geen VR: speel op pc, of open de pagina op je Quest.'}).catch(()=>{});
+if(navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){$('st').textContent='Deze game is alleen voor VR. Open hem op je Meta Quest 3 of 3S.';$('vr').disabled=true;$('vr').style.opacity=.5}}).catch(()=>{});else{$('st').textContent='Deze game is alleen voor VR. Open hem op je Meta Quest 3 of 3S.'}
 const isPWA=window.getDigitalGoodsService!==undefined||matchMedia('(display-mode: standalone)').matches;
 if(isPWA&&navigator.xr?.isSessionSupported)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)enterVR()}).catch(()=>{});
 const boot=d=>{if(d&&typeof d==='object'){if(typeof d.name==='string'&&d.name){nm.value=d.name.slice(0,12);myName=nm.value}if(Number.isFinite(d.col)){myCol=clamp(d.col|0,0,9);myFur.color.set(COLS[myCol]);skinAvatar(me,myCol,false)}if(typeof d.code==='string'&&d.code)code=d.code.replace(/[^A-Z0-9]/g,'').slice(0,10)||code}};
@@ -713,7 +738,7 @@ renderer.setAnimationLoop(t=>{const rdt=Math.min(1,Math.max(.001,(t-lastT)/1000)
  // eigen lichaam voor de spiegel
  me.root.visible=me.armL.visible=me.armR.visible=mode!=='menu'&&!out;if(me.root.visible){camera.getWorldDirection(tmp);skinAvatar(me,myCol,inf);poseAvatar(me,HP,Math.atan2(tmp.x,tmp.z),hands[0].mesh.position,hands[1].mesh.position)}
  myFur.opacity=out?.35:1;myFur.color.set(inf?'#ff5010':iAmMon?'#8a1010':COLS[myCol]);
- mirror.visible=inLobby(HP);
+ mirror.visible=inLobby(HP);{const L=inLobby(HP);scene.fog.near+=((L?14:6)-scene.fog.near)*.1;scene.fog.far+=((L?45:32)-scene.fog.far)*.1}
  netT-=dt;if(netT<=0){netT=.05;publish()}
  growlT-=dt;if(growlT<=0){growlT=rnd(3,7);if(mon.visible&&mode!=='menu')sfx.growl(1/(1+Math.hypot(HP.x-md.x,HP.z-md.z)/4))}
  for(const l of lights){if(l.color.r>.9&&l.color.g<.3)l.intensity=l.userData.b*(.55+.45*Math.sin(nowS*4));else if(l.position.z<25)l.intensity+=((Math.random()<.025?l.userData.b*rnd(.05,.5):l.userData.b)-l.intensity)*.5}
